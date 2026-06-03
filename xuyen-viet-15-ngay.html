@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xuyên Việt 15 Ngày · Sài Gòn → Hà Nội → Sài Gòn · Trường Sơn & Đường Biển</title>
+<meta name="description" content="Catalogue hành trình xuyên Việt 15 ngày khứ hồi: lượt đi men đường Trường Sơn (Tây Nguyên – Ngã ba Đông Dương), lượt về theo đường biển. Xe 16 chỗ có tài xế, ngân sách 15 triệu/người.">
+
+<!-- Leaflet (bản đồ tương tác) -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --truong-son:#1f6b45;      /* xanh rừng Trường Sơn */
+  --truong-son-dark:#124029;
+  --bien:#0e6e8c;            /* xanh biển */
+  --bien-dark:#084a5e;
+  --gold:#c08a2d;            /* vàng đồng */
+  --gold-soft:#e8c97a;
+  --sand:#f7f2e7;            /* nền giấy */
+  --paper:#fffdf8;
+  --ink:#2a2620;            /* chữ */
+  --ink-soft:#5e574c;
+  --line:#e6ddca;
+  --shadow:0 8px 30px rgba(40,33,20,.10);
+  --shadow-sm:0 3px 12px rgba(40,33,20,.08);
+  --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:74px}
+body{
+  font-family:'Be Vietnam Pro',system-ui,sans-serif;
+  color:var(--ink);background:var(--sand);
+  line-height:1.7;font-weight:400;font-size:16.5px;
+}
+h1,h2,h3,h4{font-family:'Playfair Display',Georgia,serif;line-height:1.2;color:var(--ink)}
+a{color:var(--bien-dark);text-decoration:none}
+img{max-width:100%;display:block}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+
+/* ====== NAV ====== */
+.nav{
+  position:sticky;top:0;z-index:1000;background:rgba(255,253,248,.92);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+}
+.nav-inner{display:flex;align-items:center;gap:6px;max-width:1180px;margin:0 auto;padding:10px 18px;overflow-x:auto}
+.nav-brand{font-family:'Playfair Display',serif;font-weight:800;font-size:18px;color:var(--truong-son-dark);white-space:nowrap;margin-right:14px}
+.nav a{color:var(--ink-soft);font-size:13.5px;font-weight:500;padding:7px 11px;border-radius:999px;white-space:nowrap;transition:.2s}
+.nav a:hover{background:var(--truong-son);color:#fff}
+
+/* ====== HERO ====== */
+.hero{
+  position:relative;color:#fff;text-align:center;
+  padding:96px 22px 84px;
+  background:
+    linear-gradient(rgba(18,40,28,.62),rgba(8,40,55,.72)),
+    url('https://upload.wikimedia.org/wikipedia/commons/c/c9/Phongnhakebang6.jpg') center/cover;
+}
+.hero .eyebrow{letter-spacing:5px;text-transform:uppercase;font-size:13px;font-weight:600;color:var(--gold-soft);margin-bottom:18px}
+.hero h1{font-size:clamp(34px,6vw,66px);font-weight:800;color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.4)}
+.hero .route{font-size:clamp(15px,2.4vw,21px);margin-top:18px;font-weight:300;letter-spacing:.5px}
+.hero .route b{color:var(--gold-soft);font-weight:600}
+.hero .sub{max-width:720px;margin:20px auto 0;font-size:16px;opacity:.92;font-weight:300}
+
+/* ====== STAT STRIP ====== */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);margin-top:-1px}
+.stat{background:var(--paper);padding:22px 14px;text-align:center}
+.stat .n{font-family:'Playfair Display',serif;font-size:clamp(22px,3.4vw,34px);font-weight:800;color:var(--truong-son)}
+.stat .l{font-size:12.5px;color:var(--ink-soft);margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
+
+/* ====== SECTIONS ====== */
+section{padding:66px 0 18px}
+.sec-head{text-align:center;margin-bottom:38px}
+.sec-head .kicker{color:var(--gold);font-weight:600;letter-spacing:3px;text-transform:uppercase;font-size:12.5px}
+.sec-head h2{font-size:clamp(28px,4.4vw,42px);margin-top:8px}
+.sec-head p{max-width:680px;margin:14px auto 0;color:var(--ink-soft)}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:8px 0}
+
+/* ====== CARDS / GRID ====== */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:26px}
+.card h3{font-size:21px;margin-bottom:10px;color:var(--truong-son-dark)}
+
+/* ====== ROUTE OVERVIEW ====== */
+.phase-box{border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line)}
+.phase-box .ph-head{padding:20px 24px;color:#fff;font-family:'Playfair Display',serif}
+.phase-box.ts .ph-head{background:linear-gradient(120deg,var(--truong-son),var(--truong-son-dark))}
+.phase-box.bi .ph-head{background:linear-gradient(120deg,var(--bien),var(--bien-dark))}
+.phase-box .ph-head h3{color:#fff;font-size:23px}
+.phase-box .ph-head span{font-size:14px;font-weight:300;opacity:.9}
+.phase-box .ph-body{background:var(--paper);padding:18px 24px 22px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.flow .node{background:var(--sand);border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:13.5px;font-weight:500}
+.flow .arr{color:var(--gold);font-weight:700}
+
+/* ====== MAP ====== */
+.map{height:780px;width:100%;border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);z-index:1}
+.map.small{height:380px}
+.day-pin span{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;color:#fff;font:700 12.5px/1 'Be Vietnam Pro',sans-serif;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:18px;font-size:13.5px}
+.legend .it{display:flex;align-items:center;gap:7px}
+.legend .sw{width:26px;height:5px;border-radius:3px}
+.maps-region{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:30px}
+.region-card h4{font-size:18px;color:var(--bien-dark);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.note-map{font-size:12.5px;color:var(--ink-soft);text-align:center;margin-top:10px;font-style:italic}
+
+/* ====== BUDGET ====== */
+table{width:100%;border-collapse:collapse;font-size:15px}
+.tbl-wrap{overflow-x:auto;border-radius:var(--radius);box-shadow:var(--shadow-sm);border:1px solid var(--line)}
+th,td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:var(--truong-son);color:#fff;font-weight:600;font-size:14px}
+tr:last-child td{border-bottom:none}
+tbody tr:nth-child(even){background:rgba(231,221,202,.25)}
+td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap}
+.tr-total td{background:var(--gold-soft);font-weight:700;font-size:16px}
+.tr-total td .big{font-family:'Playfair Display',serif}
+
+/* ====== ITINERARY DAY CARDS ====== */
+.day{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);margin-bottom:34px;overflow:hidden}
+.day-top{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:20px 26px;border-bottom:1px solid var(--line)}
+.day-top.ts{background:linear-gradient(110deg,rgba(31,107,69,.10),transparent)}
+.day-top.bi{background:linear-gradient(110deg,rgba(14,110,140,.10),transparent)}
+.day-badge{flex:none;width:62px;height:62px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:'Playfair Display',serif;line-height:1}
+.day-badge.ts{background:linear-gradient(140deg,var(--truong-son),var(--truong-son-dark))}
+.day-badge.bi{background:linear-gradient(140deg,var(--bien),var(--bien-dark))}
+.day-badge .d{font-size:11px;letter-spacing:1px;opacity:.85}
+.day-badge .nn{font-size:28px;font-weight:800}
+.day-title h3{font-size:22px;margin-bottom:3px}
+.day-title .meta{font-size:13.5px;color:var(--ink-soft)}
+.day-tags{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
+.tag{font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--sand);border:1px solid var(--line);color:var(--ink-soft);white-space:nowrap}
+.tag.km{background:#eef6f0;color:var(--truong-son-dark);border-color:#cfe6d8}
+.tag.bed{background:#fff4e2;color:#9a6a16;border-color:#f0d9ac}
+.day-body{padding:24px 26px}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+.gallery figure{margin:0;border-radius:12px;overflow:hidden;position:relative;box-shadow:var(--shadow-sm);background:#e9e2d2}
+.gallery img{width:100%;height:200px;object-fit:cover;transition:transform .5s}
+.gallery figure:hover img{transform:scale(1.06)}
+.gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 12px 8px;font-size:12px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+.blurb{font-size:16px;color:var(--ink-soft);margin-bottom:20px;border-left:3px solid var(--gold);padding-left:16px;font-style:italic}
+
+.block{margin-bottom:20px}
+.block-h{font-family:'Be Vietnam Pro',sans-serif;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--gold);margin-bottom:11px;display:flex;align-items:center;gap:8px}
+.block-h .ic{font-size:16px}
+.poi-list{list-style:none;display:grid;gap:9px}
+.poi-list li{display:flex;justify-content:space-between;gap:14px;align-items:baseline;padding:9px 14px;background:var(--sand);border-radius:10px;border:1px solid var(--line)}
+.poi-list .pn{font-weight:500}
+.poi-list .pn small{display:block;font-weight:400;color:var(--ink-soft);font-size:12.5px;margin-top:2px}
+.price{flex:none;font-weight:700;font-size:13.5px;color:var(--truong-son);font-variant-numeric:tabular-nums}
+.price.free{color:var(--bien)}
+
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{background:var(--paper);border:1px solid var(--line);border-radius:10px;font-size:13.5px;padding:7px 12px;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow-sm)}
+.chip img{width:52px;height:52px;border-radius:8px;object-fit:cover;flex:none}
+.chip .cprice{color:var(--gold);font-weight:600;font-size:12px}
+.chip.buy{background:#fbf6ec}
+
+.hotel{display:grid;gap:10px}
+.hotel .h-it{padding:11px 15px;background:var(--sand);border-radius:10px;border:1px solid var(--line)}
+.hotel .h-it b{color:var(--ink)}
+.hotel .h-it .hp{float:right;color:var(--truong-son);font-weight:700;font-size:13.5px}
+.hotel .h-it small{display:block;color:var(--ink-soft);font-size:12.5px}
+
+.callout{border-radius:12px;padding:14px 16px 14px 44px;position:relative;font-size:14px;margin-top:10px}
+.callout::before{position:absolute;left:14px;top:13px;font-size:18px}
+.callout.warn{background:#fdf3e7;border:1px solid #f0d9ac;color:#7a5410}
+.callout.warn::before{content:"⚠️"}
+.callout.tip{background:#eef6f0;border:1px solid #cfe6d8;color:var(--truong-son-dark)}
+.callout.tip::before{content:"💡"}
+.callout.drive{background:#eaf3f7;border:1px solid #c5e0ea;color:var(--bien-dark)}
+.callout.drive::before{content:"🚐"}
+.callout b{font-weight:700}
+
+/* ====== INFO SECTIONS (weather, customs, packing) ====== */
+.feature{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+.fcard{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow-sm)}
+.fcard .fh{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.fcard .fh .em{font-size:26px}
+.fcard h3{font-size:19px}
+.fcard ul{padding-left:20px;display:grid;gap:7px}
+.fcard ul li{font-size:14.5px}
+.weather-row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.weather-row:last-child{border-bottom:none}
+.weather-row .wr-region{font-weight:600;font-size:14.5px}
+.weather-row .wr-region small{display:block;font-weight:400;color:var(--ink-soft);font-size:12.5px}
+.temp{flex:none;background:var(--sand);border-radius:8px;padding:4px 10px;font-weight:700;font-size:13.5px;color:var(--gold);height:fit-content}
+
+.pack-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.pack-col h4{color:var(--truong-son-dark);font-size:17px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.pack-col ul{list-style:none;display:grid;gap:8px}
+.pack-col li{font-size:14.5px;padding-left:26px;position:relative}
+.pack-col li::before{content:"✔";position:absolute;left:0;color:var(--truong-son);font-weight:700}
+
+.tips{columns:2;column-gap:26px}
+.tips .ti{break-inside:avoid;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px;box-shadow:var(--shadow-sm)}
+.tips .ti b{color:var(--truong-son-dark)}
+
+/* footer */
+.foot{background:var(--truong-son-dark);color:#e8e0cf;text-align:center;padding:48px 22px;margin-top:60px}
+.foot h3{color:#fff;font-size:24px;margin-bottom:10px}
+.foot p{font-size:14px;opacity:.85;max-width:680px;margin:0 auto 6px}
+.foot .credit{font-size:12px;opacity:.6;margin-top:18px}
+
+@media(max-width:880px){
+  .grid2,.grid3,.feature,.maps-region,.pack-grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .gallery{grid-template-columns:1fr 1fr}
+  .tips{columns:1}
+  .day-tags{margin-left:0;width:100%}
+  .map{height:62vh;max-height:460px}
+  .map.small{height:300px}
+}
+/* trên thiết bị cảm ứng: cho vuốt dọc để CUỘN TRANG qua vùng bản đồ (không kẹt) */
+.leaflet-container{touch-action:pan-y!important}
+@media(max-width:560px){
+  .gallery{grid-template-columns:1fr}
+  .gallery img{height:220px}
+  .stats{grid-template-columns:1fr}
+}
+
+/* ====== IN ẤN / XUẤT PDF ====== */
+@media print{
+  @page{ size:A4; margin:11mm; }
+  *{ -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important; }
+  html{ scroll-padding-top:0; }
+  body{ background:#fff; font-size:10.5pt; }
+  .nav{ display:none!important; }
+  .hero{ padding:48px 24px 38px; }
+  .hero h1{ text-shadow:none; }
+  section{ padding:22px 0 4px; }
+  .sec-head{ margin-bottom:20px; }
+  /* không ngắt trang giữa các khối nhỏ */
+  figure,.poi-list li,.callout,.hotel .h-it,.weather-row,.chip,.stat,.legend .it{ break-inside:avoid; }
+  .card,.fcard,.phase-box,.region-card,.pack-col,.tips .ti,.tbl-wrap,.day-top,.block{ break-inside:avoid; }
+  .day-top{ break-after:avoid; }
+  h2,h3,h4,.sec-head{ break-after:avoid; }
+  .day{ margin-bottom:18px; }
+  tr{ break-inside:avoid; }
+  /* bản đồ: ẩn nút điều khiển, bỏ đổ bóng để in sạch */
+  .leaflet-control-container{ display:none!important; }
+  .map,.map.small{ box-shadow:none; border:1px solid #ccc; }
+  a{ color:var(--ink); text-decoration:none; }
+  .foot{ margin-top:24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav class="nav">
+  <div class="nav-inner">
+    <span class="nav-brand">🇻🇳 Xuyên Việt 15N</span>
+    <a href="#tongquan">Tổng quan</a>
+    <a href="#bando">Bản đồ</a>
+    <a href="#chitiet">Bản đồ vùng</a>
+    <a href="#ngansach">Ngân sách</a>
+    <a href="#lichtrinh">Lịch trình</a>
+    <a href="#thoitiet">Thời tiết</a>
+    <a href="#phongtuc">Phong tục</a>
+    <a href="#hanhly">Hành lý</a>
+    <a href="#taixe">Tài xế & Xe</a>
+    <a href="#meo">Mẹo</a>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="eyebrow">Hành trình khứ hồi · Tháng 6 / 2026</div>
+  <h1>Xuyên Việt 15 Ngày</h1>
+  <div class="route"><b>Sài Gòn</b> → men đường <b>Trường Sơn</b> → <b>Hà Nội</b> → xuôi <b>đường biển</b> → <b>Sài Gòn</b></div>
+  <p class="sub">Lượt đi luồn theo dãy Trường Sơn huyền thoại qua Tây Nguyên và Ngã ba Đông Dương; lượt về ôm trọn dải bờ biển miền Trung rực nắng. Xe 16 chỗ có tài xế riêng — cả đoàn chỉ việc ngắm cảnh và tận hưởng.</p>
+</header>
+
+<div class="stats">
+  <div class="stat"><div class="n">15</div><div class="l">Ngày · 14 đêm</div></div>
+  <div class="stat"><div class="n">~3.900<span style="font-size:.5em"> km</span></div><div class="l">Khứ hồi</div></div>
+  <div class="stat"><div class="n">15<span style="font-size:.5em"> triệu</span></div><div class="l">VNĐ / người</div></div>
+  <div class="stat"><div class="n">16</div><div class="l">Chỗ · có tài xế</div></div>
+  <div class="stat"><div class="n">21+</div><div class="l">Điểm đến</div></div>
+</div>
+
+<!-- ============ TỔNG QUAN ============ -->
+<section id="tongquan">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Ý tưởng hành trình</div>
+      <h2>Một vòng tròn ôm trọn hình chữ S</h2>
+      <p>Thay vì đi và về cùng một con đường, hành trình tạo thành một vòng tròn lớn: <b>lên núi rồi xuống biển</b>. Hai chặng, hai khí chất hoàn toàn khác nhau, gần như không trùng điểm nào.</p>
+    </div>
+
+    <div class="grid2">
+      <div class="phase-box ts">
+        <div class="ph-head"><h3>① Lượt đi — Đường Trường Sơn</h3><span>Ngày 1 → 8 · Tây Nguyên & rừng núi miền Tây</span></div>
+        <div class="ph-body">
+          <p style="margin-bottom:14px;color:var(--ink-soft)">Theo Quốc lộ 14 / đường Hồ Chí Minh xuyên cao nguyên đất đỏ bazan, cà phê, thác nước, văn hóa cồng chiêng — chạm cực Tây tại <b>Ngã ba Đông Dương</b>, rồi luồn cung đường Trường Sơn nhánh Tây huyền thoại ra Bắc Trung Bộ.</p>
+          <div class="flow">
+            <span class="node">Sài Gòn</span><span class="arr">→</span>
+            <span class="node">Đắk Nông</span><span class="arr">→</span>
+            <span class="node">Buôn Ma Thuột</span><span class="arr">→</span>
+            <span class="node">Pleiku</span><span class="arr">→</span>
+            <span class="node">Kon Tum</span><span class="arr">→</span>
+            <span class="node">★ Ngã ba Đông Dương</span><span class="arr">→</span>
+            <span class="node">Khe Sanh</span><span class="arr">→</span>
+            <span class="node">Phong Nha</span><span class="arr">→</span>
+            <span class="node">Đồng Lộc · Vinh</span><span class="arr">→</span>
+            <span class="node">Ninh Bình</span><span class="arr">→</span>
+            <span class="node">Hà Nội</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase-box bi">
+        <div class="ph-head"><h3>② Lượt về — Đường Biển</h3><span>Ngày 11 → 15 · Duyên hải miền Trung nắng vàng</span></div>
+        <div class="ph-body">
+          <p style="margin-bottom:14px;color:var(--ink-soft)">Từ Hà Nội "rẽ phải xuống biển", bám Quốc lộ 1 và các cung đường ven biển: cố đô, di sản, đèo Hải Vân, phố cổ, và những bãi biển đẹp nhất Nam Trung Bộ giữa mùa khô lý tưởng.</p>
+          <div class="flow">
+            <span class="node">Hà Nội</span><span class="arr">→</span>
+            <span class="node">Sầm Sơn</span><span class="arr">→</span>
+            <span class="node">Đồng Hới</span><span class="arr">→</span>
+            <span class="node">Huế</span><span class="arr">→</span>
+            <span class="node">Đà Nẵng</span><span class="arr">→</span>
+            <span class="node">Hội An</span><span class="arr">→</span>
+            <span class="node">Quy Nhơn</span><span class="arr">→</span>
+            <span class="node">Nha Trang</span><span class="arr">→</span>
+            <span class="node">Phan Rang</span><span class="arr">→</span>
+            <span class="node">Sài Gòn</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout tip" style="margin-top:26px">
+      <b>Nhịp độ:</b> Đây là lịch trình "đậm đặc" — 15 ngày cho gần 4.000 km là khá gấp, có vài ngày di chuyển dài (Ngày 5, 8, 11, 14). Tin tốt: <b>đã có tài xế riêng</b> nên những chặng dài này cả đoàn nghỉ ngơi, ngủ trên xe, ngắm cảnh. Nếu có thêm 3–4 ngày, nên tách các ngày dài ra (ngủ thêm 1 đêm ở A Lưới/Khe Sanh và 1 đêm ở Quy Nhơn) để thong thả hơn.
+    </div>
+  </div>
+</section>
+
+<!-- ============ BẢN ĐỒ TỔNG ============ -->
+<section id="bando" style="background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Toàn cảnh</div>
+      <h2>Bản đồ hành trình 15 ngày</h2>
+      <p>Mỗi đường màu là lộ trình của một ngày. Tông xanh lá là chặng Trường Sơn (lượt đi), tông xanh dương là chặng đường biển (lượt về). Bấm vào điểm đánh dấu để xem chi tiết.</p>
+    </div>
+    <div id="map-main" class="map"></div>
+    <div class="legend">
+      <div class="it"><span class="sw" style="background:var(--truong-son)"></span> Chặng Trường Sơn (Ngày 1–8)</div>
+      <div class="it"><span class="sw" style="background:var(--bien)"></span> Chặng đường biển (Ngày 11–15)</div>
+      <div class="it"><span class="sw" style="background:var(--gold)"></span> Hà Nội — điểm quay đầu (Ngày 9–10)</div>
+      <div class="it">★ = Ngã ba Đông Dương (cực Tây)</div>
+      <div class="it"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--truong-son);color:#fff;font-weight:700;font-size:12px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)">5</span> Số vòng tròn = ngày đi chặng đó</div>
+    </div>
+    <p class="note-map">* Các đường vẽ mang tính minh họa hành trình, đi theo các đô thị/đèo chính, không phải vệt GPS chính xác từng mét.</p>
+  </div>
+</section>
+
+<!-- ============ BẢN ĐỒ CHI TIẾT VÙNG ============ -->
+<section id="chitiet">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Phóng to từng khu vực</div>
+      <h2>Bản đồ chi tiết theo vùng</h2>
+      <p>Bốn bản đồ khu vực giúp nhìn rõ các tỉnh và cụm điểm tham quan trên từng chặng.</p>
+    </div>
+    <div class="maps-region">
+      <div class="region-card">
+        <h4>🌄 Tây Nguyên & Ngã ba Đông Dương</h4>
+        <div id="map-tn" class="map small"></div>
+        <p class="note-map">Đắk Nông · Đắk Lắk · Gia Lai · Kon Tum · Bờ Y</p>
+      </div>
+      <div class="region-card">
+        <h4>⛰️ Trường Sơn & Bắc Trung Bộ</h4>
+        <div id="map-btb" class="map small"></div>
+        <p class="note-map">Quảng Trị · Quảng Bình · Hà Tĩnh · Nghệ An</p>
+      </div>
+      <div class="region-card">
+        <h4>🏛️ Đồng bằng Bắc Bộ</h4>
+        <div id="map-bb" class="map small"></div>
+        <p class="note-map">Ninh Bình · Hà Nội · Thanh Hóa</p>
+      </div>
+      <div class="region-card">
+        <h4>🏖️ Duyên hải miền Trung & Nam Trung Bộ</h4>
+        <div id="map-dh" class="map small"></div>
+        <p class="note-map">Huế · Đà Nẵng · Hội An · Quy Nhơn · Phú Yên · Nha Trang · Phan Rang</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NGÂN SÁCH ============ -->
+<section id="ngansach" style="background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Tiền nong rõ ràng</div>
+      <h2>Ngân sách ~15 triệu / người</h2>
+      <p>Tính cho <b>đoàn 16 người</b> đi đủ ghế xe 16 chỗ. Càng đủ người, chi phí thuê xe chia đầu người càng rẻ. Bảng dưới là mức "trọn gói cơ bản"; các trải nghiệm xa xỉ (Bà Nà, VinWonders, cano Kỳ Co...) để riêng phần tùy chọn.</p>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Khoản mục</th><th>Cách tính</th><th style="text-align:right">VNĐ / người</th></tr></thead>
+        <tbody>
+          <tr><td><b>Thuê xe 16 chỗ + tài xế</b></td><td>Trọn gói 15 ngày, ~3.900km, đã gồm xăng dầu + phí cầu đường (~60 triệu/đoàn ÷ 16)</td><td class="num">3.800.000</td></tr>
+          <tr><td><b>Khách sạn 14 đêm</b></td><td>8 phòng đôi ~500k/đêm ÷ 16 người (cao nguyên & quê rẻ, biển cao điểm đắt hơn)</td><td class="num">3.500.000</td></tr>
+          <tr><td><b>Ăn uống</b></td><td>~230.000đ/người/ngày × 15 ngày (3 bữa, quán địa phương)</td><td class="num">3.450.000</td></tr>
+          <tr><td><b>Vé tham quan (gói cơ bản)</b></td><td>Phong Nha, Tràng An, Hang Múa, Đại Nội + lăng, Hội An, tháp Chăm, Eo Gió…</td><td class="num">1.500.000</td></tr>
+          <tr><td><b>Bồi dưỡng tài xế (tip)</b></td><td>Đoàn góp ~4–5 triệu cuối hành trình ÷ 16</td><td class="num">300.000</td></tr>
+          <tr><td><b>Phát sinh & đặc sản & dự phòng</b></td><td>Nước, café, gửi xe, đò, SIM, mua quà, dự phòng</td><td class="num">1.450.000</td></tr>
+          <tr class="tr-total"><td colspan="2"><span class="big">TỔNG CƠ BẢN</span></td><td class="num"><span class="big">14.000.000</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid2" style="margin-top:24px">
+      <div class="callout tip" style="margin-top:0">
+        <b>Còn dư ~1 triệu/người</b> trong hạn mức 15 triệu — dùng làm quỹ dự phòng chung hoặc "nâng cấp" 1–2 bữa hải sản / 1 đêm khách sạn view biển.
+      </div>
+      <div class="callout warn" style="margin-top:0">
+        <b>Tùy chọn ngoài ngân sách:</b> Cáp treo Bà Nà Hills ~1.000.000đ · VinWonders Nha Trang ~1.050.000đ · combo cano Kỳ Co ~480.000–750.000đ. Nếu muốn chơi, mỗi người cần mang thêm tương ứng.
+      </div>
+    </div>
+    <p class="note-map">Giá vé, phòng, xăng dầu tham khảo mặt bằng 2025–2026, có thể biến động theo mùa cao điểm hè và thời điểm đặt. Nên chốt hợp đồng xe và đặt phòng các điểm "hot" (Phong Nha, Hội An, Nha Trang, Sầm Sơn) trước ít nhất 3–4 tuần.</p>
+  </div>
+</section>
+
+<!-- ============ LỊCH TRÌNH ============ -->
+<section id="lichtrinh">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Tất tần tật từng ngày</div>
+      <h2>Lịch trình chi tiết 15 ngày</h2>
+      <p>Mỗi ngày: cung đường · quãng đường · điểm tham quan kèm giá vé · ăn gì · ngủ đâu · đặc sản · và lưu ý riêng.</p>
+    </div>
+
+    <!-- ===== NGÀY 1 ===== -->
+    <article class="day">
+      <div class="day-top ts">
+        <div class="day-badge ts"><span class="d">NGÀY</span><span class="nn">1</span></div>
+        <div class="day-title"><h3>Sài Gòn → Đắk Nông (Gia Nghĩa)</h3>
+          <div class="meta">Cung đường: QL14 / Đường Hồ Chí Minh · Đồng Xoài → Bù Đăng → Gia Nghĩa → hồ Tà Đùng</div></div>
+        <div class="day-tags"><span class="tag km">~250 km · 6–7h</span><span class="tag">Trường Sơn</span><span class="tag bed">🛏 Gia Nghĩa</span></div>
+      </div>
+      <div class="day-body">
+        <p class="blurb">Khởi hành sớm, rời đồng bằng để leo dần lên cao nguyên đất đỏ. Bình Phước mở ra với bạt ngàn cao su, điều, hồ tiêu. Chiều tới hồ Tà Đùng — "vịnh Hạ Long của Tây Nguyên" — ngắm hoàng hôn trên hàng chục đảo nhỏ giữa lòng hồ.</p>
+        <div class="gallery">
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/9/93/Gia_Ngh%C4%A9a%2C_%C4%90%C4%83k_N%C3%B4ng%2C_Vi%E1%BB%87t_Nam.jpg" onerror="this.parentNode.style.display='none'"><figcaption>TP Gia Nghĩa giữa cao nguyên Đắk Nông</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/e/e4/DraySap400.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Vùng thác Đắk Nông trên sông Sêrêpốk</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/5/5d/Dray_sap_thuong_waterfall.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Cao nguyên Đắk Nông</figcaption></figure>
+        </div>
+        <div class="grid2">
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">📍</span> Điểm dừng & tham quan</div>
+              <ul class="poi-list">
+                <li><span class="pn">Hồ Tà Đùng <small>Điểm view trên QL28; đi cano ra đảo thuê riêng</small></span><span class="price free">Miễn phí</span></li>
+                <li><span class="pn">Sóc Bom Bo <small>Văn hóa S'tiêng, nhà dài, cồng chiêng (đặt trước)</small></span><span class="price free">Miễn phí</span></li>
+                <li><span class="pn">Tượng đài Chiến thắng Đồng Xoài <small>Tiện ghé chụp ảnh khi nghỉ trưa</small></span><span class="price free">Miễn phí</span></li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🍜</span> Ăn gì</div>
+              <div class="chips">
+                <span class="chip">Cơm gà/sườn ven QL14 <span class="cprice">~45k</span></span>
+                <span class="chip">Gỏi hạt điều <span class="cprice">~80k</span></span>
+                <span class="chip">Cá lăng / lẩu lá rừng (Đắk Nông) <span class="cprice">~200k</span></span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🛏️</span> Ngủ ở đâu</div>
+              <div class="hotel">
+                <div class="h-it"><b>Homestay ven hồ Tà Đùng</b><span class="hp">400–800k</span><small>Bungalow view hồ; nhóm đông nên đặt phòng dorm</small></div>
+                <div class="h-it"><b>KS trung tâm Gia Nghĩa (2–3★)</b><span class="hp">350–700k</span><small>Tiện nghi hơn, dễ đậu xe 16 chỗ</small></div>
+              </div>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🎁</span> Đặc sản mua về</div>
+              <div class="chips">
+                <span class="chip buy">Hạt điều rang muối</span><span class="chip buy">Hồ tiêu Lộc Ninh</span>
+                <span class="chip buy">Cà phê Đắk Nông</span><span class="chip buy">Bơ sáp · Mắc ca</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="callout drive"><b>Tài xế:</b> QL14 đẹp nhưng nhiều xe tải nông sản — giữ khoảng cách. Đổ đầy bình ở Đồng Xoài trước khi lên dốc. Đoạn đèo Bù Đăng có cua và xuống dốc, đầu mùa mưa dễ trơn.</div>
+        <div class="callout warn"><b>Thời tiết giữa tháng 6:</b> Sáng nắng 28–34°C, chiều thường mưa rào & dông ngắn. Đường đất vào trảng cỏ / hồ có thể lầy.</div>
+      </div>
+    </article>
+
+    <!-- ===== NGÀY 2 ===== -->
+    <article class="day">
+      <div class="day-top ts">
+        <div class="day-badge ts"><span class="d">NGÀY</span><span class="nn">2</span></div>
+        <div class="day-title"><h3>Gia Nghĩa → Thác Đray Sáp → Buôn Ma Thuột</h3>
+          <div class="meta">Cung đường: QL14 · qua cụm thác Đray Sáp – Gia Long trên sông Sêrêpốk</div></div>
+        <div class="day-tags"><span class="tag km">~150 km · 4h lái</span><span class="tag">Trường Sơn</span><span class="tag bed">🛏 Buôn Ma Thuột</span></div>
+      </div>
+      <div class="day-body">
+        <p class="blurb">Sáng ghé thác Đray Sáp hùng vĩ — mùa mưa nước đổ trắng xóa. Chiều vào "thủ phủ cà phê" Buôn Ma Thuột: thăm Bảo tàng Thế giới Cà phê, dạo buôn cổ Akô Dhông của người Ê Đê và nhâm nhi ly cà phê Ban Mê nguyên chất.</p>
+        <div class="gallery">
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/6/6c/Bmtcitycenter.png" onerror="this.parentNode.style.display='none'"><figcaption>Trung tâm Buôn Ma Thuột</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/4/4b/H%E1%BB%93_L%E1%BA%AFk.JPG" onerror="this.parentNode.style.display='none'"><figcaption>Hồ Lắk — hồ nước ngọt lớn nhất Tây Nguyên</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/d/dc/Voi_%E1%BB%9F_B%E1%BA%A3n_%C4%90%C3%B4n.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Voi ở Bản Đôn</figcaption></figure>
+        </div>
+        <div class="grid2">
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">📍</span> Điểm tham quan</div>
+              <ul class="poi-list">
+                <li><span class="pn">Thác Đray Sáp <small>Hùng vĩ nhất mùa mưa; đường mòn trơn</small></span><span class="price">~80–100k</span></li>
+                <li><span class="pn">Bảo tàng Thế giới Cà phê <small>Kiến trúc nhà dài cách điệu</small></span><span class="price">75.000đ</span></li>
+                <li><span class="pn">Buôn cổ Akô Dhông <small>Nhà dài Ê Đê; mua đồ thủ công ủng hộ dân</small></span><span class="price free">Miễn phí</span></li>
+                <li><span class="pn">Bản Đôn (cầu treo) <small>Nên đi cầu treo; KHÔNG khuyến khích cưỡi voi</small></span><span class="price">~50–60k</span></li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🍜</span> Ăn gì</div>
+              <div class="chips">
+                <span class="chip">Bún đỏ Buôn Ma Thuột <span class="cprice">~30k</span></span>
+                <span class="chip">Gà nướng Bản Đôn – cơm lam <span class="cprice">~250k</span></span>
+                <span class="chip">Cà phê chồn / Ban Mê <span class="cprice">~25k</span></span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🛏️</span> Ngủ ở đâu</div>
+              <div class="hotel">
+                <div class="h-it"><b>KS trung tâm BMT (3–4★)</b><span class="hp">500k–1.2tr</span><small>Mường Thanh / Sài Gòn Ban Mê, bãi xe lớn</small></div>
+                <div class="h-it"><b>Homestay nhà dài Hồ Lắk</b><span class="hp">200–500k</span><small>Ngủ nhà dài Ê Đê/M'Nông, dorm rẻ cho nhóm</small></div>
+              </div>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🎁</span> Đặc sản mua về</div>
+              <div class="chips">
+                <span class="chip buy">Cà phê BMT (rang xay/chồn)</span><span class="chip buy">Bơ sáp 034</span>
+                <span class="chip buy">Sầu riêng Krông Pắc</span><span class="chip buy">Mắc ca · Mật ong rừng</span><span class="chip buy">Rượu cần Ê Đê</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="callout tip"><b>Phong tục:</b> Vào nhà dài phải bỏ dép, xin phép chủ nhà, không bước qua bếp lửa hay đồ thờ. Cồng chiêng là nhạc cụ thiêng — không tự ý gõ. Uống rượu cần theo thứ tự chủ mời. Cân nhắc <b>không cưỡi voi</b> để ủng hộ du lịch voi nhân đạo.</div>
+        <div class="callout warn"><b>Thời tiết:</b> Mùa mưa cao nguyên, ngày 22–30°C mát mẻ, mưa dông về chiều. Xếp các hoạt động ngoài trời vào buổi sáng. Mang giày chống trượt.</div>
+      </div>
+    </article>
+
+    <!-- ===== NGÀY 3 ===== -->
+    <article class="day">
+      <div class="day-top ts">
+        <div class="day-badge ts"><span class="d">NGÀY</span><span class="nn">3</span></div>
+        <div class="day-title"><h3>Buôn Ma Thuột → Pleiku → Kon Tum</h3>
+          <div class="meta">Cung đường: QL14 · ghé Biển Hồ & Chùa Minh Thành (Pleiku)</div></div>
+        <div class="day-tags"><span class="tag km">~230 km · 5–6h</span><span class="tag">Trường Sơn</span><span class="tag bed">🛏 Kon Tum</span></div>
+      </div>
+      <div class="day-body">
+        <p class="blurb">Lên Pleiku gió lộng ngắm "đôi mắt Pleiku" — Biển Hồ T'Nưng xanh thẳm trong miệng núi lửa cổ — và Chùa Minh Thành kiến trúc Nhật–Đài độc đáo. Chiều tới Kon Tum bên dòng Đăk Bla, thăm Nhà thờ gỗ trăm tuổi và cầu treo Kon Klor.</p>
+        <div class="gallery">
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/d/da/Bi%E1%BB%83n_H%E1%BB%93_-_Pleiku%2C_Gia_Lai%2C_Vi%E1%BB%87t_Nam.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Biển Hồ (T'Nưng), Pleiku</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/1/1b/Minh_Thanh_Temple_in_Pleiku.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Chùa Minh Thành, Pleiku</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/d/dd/Nh%C3%A0_th%E1%BB%9D_g%E1%BB%97_Kon_Tum.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Nhà thờ gỗ Kon Tum (1913–1918)</figcaption></figure>
+        </div>
+        <div class="grid2">
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">📍</span> Điểm tham quan</div>
+              <ul class="poi-list">
+                <li><span class="pn">Biển Hồ T'Nưng <small>Đẹp nhất sáng sớm; có hàng thông & đài ngắm</small></span><span class="price free">Miễn phí</span></li>
+                <li><span class="pn">Chùa Minh Thành <small>Ăn mặc lịch sự, giữ trật tự</small></span><span class="price free">Miễn phí</span></li>
+                <li><span class="pn">Nhà thờ gỗ Kon Tum <small>Gỗ + kiến trúc Roman & nhà sàn</small></span><span class="price free">Miễn phí</span></li>
+                <li><span class="pn">Cầu treo & Nhà rông Kon Klor <small>Nhà rông Ba Na lớn nhất Tây Nguyên</small></span><span class="price free">Miễn phí</span></li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🍜</span> Ăn gì</div>
+              <div class="chips">
+                <span class="chip">Phở khô Gia Lai (phở 2 tô) <span class="cprice">~40k</span></span>
+                <span class="chip">Bún mắm cua Pleiku <span class="cprice">~30k</span></span>
+                <span class="chip">Gỏi lá Kon Tum <span class="cprice">~150k</span></span>
+                <span class="chip">Bò một nắng – muối kiến vàng <span class="cprice">~180k</span></span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🛏️</span> Ngủ ở đâu</div>
+              <div class="hotel">
+                <div class="h-it"><b>KS trung tâm Kon Tum (3–4★)</b><span class="hp">500k–1tr</span><small>Indochine/Mường Thanh, gần sông & nhà thờ gỗ</small></div>
+                <div class="h-it"><b>Nhà nghỉ / homestay</b><span class="hp">250–500k</span><small>Tiết kiệm; trung tâm nhỏ, dễ đi bộ</small></div>
+              </div>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🎁</span> Đặc sản mua về</div>
+              <div class="chips">
+                <span class="chip buy">Cà phê Đăk Hà</span><span class="chip buy">Sâm dây Ngọc Linh</span>
+                <span class="chip buy">Bò một nắng + muối kiến</span><span class="chip buy">Măng khô · Mật ong rừng</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="callout tip"><b>Phong tục:</b> Nhà rông là không gian thiêng — xin phép già làng/người dân trước khi lên và chụp ảnh. Tôn trọng nhà mồ của người Gia Rai, không leo trèo lên tượng nhà mồ.</div>
+        <div class="callout drive"><b>Tài xế:</b> QL14 tốt, có vài đèo nhỏ. Đoạn cuối lên Biển Hồ/Chư Đăng Ya là đường đất — xe 16 chỗ đậu dưới chân, khách đi bộ. Đổ xăng đầy ở Kon Tum trước ngày mai lên Bờ Y.</div>
+      </div>
+    </article>
+
+    <!-- ===== NGÀY 4 ===== -->
+    <article class="day">
+      <div class="day-top ts">
+        <div class="day-badge ts"><span class="d">NGÀY</span><span class="nn">4</span></div>
+        <div class="day-title"><h3>★ Kon Tum → Ngã ba Đông Dương (Cột mốc Bờ Y) → Kon Tum</h3>
+          <div class="meta">Cung đường: QL14 → Ngọc Hồi → QL40 → Cửa khẩu Bờ Y (cực Tây của hành trình)</div></div>
+        <div class="day-tags"><span class="tag km">~220 km khứ hồi</span><span class="tag">Trường Sơn</span><span class="tag bed">🛏 Kon Tum</span></div>
+      </div>
+      <div class="day-body">
+        <p class="blurb">Điểm nhấn thiêng liêng nhất chặng Trường Sơn: <b>cột mốc số 0</b> — nơi "một con gà gáy ba nước cùng nghe", giao điểm biên giới Việt – Lào – Campuchia trên đỉnh núi 1.086m. Cột mốc đá granite hình tam giác mang quốc huy ba nước. Phải leo bộ một đoạn lên đỉnh.</p>
+        <div class="gallery">
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/4/42/Bo_Y_Border_Gate%2C_Kon_Tum_Province%2C_Viet_Nam.JPG" onerror="this.parentNode.style.display='none'"><figcaption>Cửa khẩu quốc tế Bờ Y, Kon Tum</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/c/c6/Nh%C3%A0_r%C3%B4ng_Kon_Klor_Kon_Tum.png" onerror="this.parentNode.style.display='none'"><figcaption>Nhà rông Kon Klor, Kon Tum</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/d/dd/Nh%C3%A0_th%E1%BB%9D_g%E1%BB%97_Kon_Tum.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Nhà thờ gỗ Kon Tum</figcaption></figure>
+        </div>
+        <div class="grid2">
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">📍</span> Điểm tham quan</div>
+              <ul class="poi-list">
+                <li><span class="pn">Cột mốc biên giới ba nước (mốc số 0) <small>Gửi xe dưới chân, leo bộ lên đỉnh</small></span><span class="price free">Miễn phí</span></li>
+                <li><span class="pn">Cửa khẩu quốc tế Bờ Y <small>Tuân thủ hướng dẫn bộ đội biên phòng</small></span><span class="price free">Miễn phí</span></li>
+                <li><span class="pn">Cảnh quan rừng Trường Sơn <small>Không tự ý đi sâu về phía đường biên</small></span><span class="price free">Miễn phí</span></li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🍜</span> Ăn gì</div>
+              <div class="chips">
+                <span class="chip">Ăn tại thị trấn Plei Kần (Ngọc Hồi) <span class="cprice">~50k</span></span>
+                <span class="chip">Gà nướng – cơm lam ven QL <span class="cprice">~150k</span></span>
+              </div>
+              <p style="font-size:13px;color:var(--ink-soft);margin-top:8px">Khu cột mốc <b>không có dịch vụ ăn uống</b> — nên mang theo nước & đồ ăn nhẹ.</p>
+            </div>
+          </div>
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🛏️</span> Ngủ ở đâu</div>
+              <div class="hotel">
+                <div class="h-it"><b>Quay về KS Kon Tum</b><span class="hp">250k–1tr</span><small>Khu cột mốc không có khách sạn</small></div>
+                <div class="h-it"><b>Nhà nghỉ Plei Kần (Ngọc Hồi)</b><span class="hp">250–500k</span><small>Nếu muốn nghỉ gần biên giới</small></div>
+              </div>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🎁</span> Đặc sản mua về</div>
+              <div class="chips">
+                <span class="chip buy">Sâm dây Ngọc Linh ngâm mật</span><span class="chip buy">Măng rừng khô</span>
+                <span class="chip buy">Mật ong rừng Trường Sơn</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="callout warn"><b>QUAN TRỌNG — khu vực biên giới:</b> TẤT CẢ thành viên phải mang theo <b>CCCD/hộ chiếu</b> (có thể bị kiểm tra). KHÔNG quay phim/chụp công trình quân sự, không vượt qua đường biên. Tuân thủ tuyệt đối hướng dẫn của bộ đội biên phòng; báo trước nếu đi đoàn đông.</div>
+        <div class="callout drive"><b>Tài xế:</b> QL40 lên cửa khẩu quanh co, nhiều đèo dốc & sương mù — đi số thấp, cẩn thận cua gấp. Xe 16 chỗ đậu dưới chân cột mốc. Đổ xăng đầy tại Kon Tum/Ngọc Hồi vì gần biên cây xăng rất thưa.</div>
+      </div>
+    </article>
+
+    <!-- ===== NGÀY 5 ===== -->
+    <article class="day">
+      <div class="day-top ts">
+        <div class="day-badge ts"><span class="d">NGÀY</span><span class="nn">5</span></div>
+        <div class="day-title"><h3>Kon Tum → Cung Trường Sơn huyền thoại → Khe Sanh / Đông Hà</h3>
+          <div class="meta">Cung đường: Đường Hồ Chí Minh nhánh Tây · Ngọc Hồi → Khâm Đức → A Lưới → Khe Sanh</div></div>
+        <div class="day-tags"><span class="tag km">~480 km · 10–11h</span><span class="tag">Trường Sơn ★ ngày lái đẹp nhất</span><span class="tag bed">🛏 Đông Hà</span></div>
+      </div>
+      <div class="day-body">
+        <p class="blurb">Ngày dành cho con đường. Xe luồn giữa đại ngàn Trường Sơn nhánh Tây — đèo, rừng nguyên sinh, những địa danh trong sử sách: Khâm Đức, A Lưới, đèo Pê Ke. Đây là "linh hồn" của chuyến đi men Trường Sơn. Cả đoàn cứ thư giãn, ngắm cảnh và nghỉ ở các điểm dừng; tài xế lo phần còn lại.</p>
+        <div class="gallery">
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/2/28/Khe_Sanh%2C_Vietnam_%2849016464387%29.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Cảnh quan vùng Khe Sanh, Hướng Hóa</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/c/c9/Phongnhakebang6.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Núi rừng Trường Sơn</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/3/31/Benhairiver1.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Sông Bến Hải — giới tuyến vĩ tuyến 17</figcaption></figure>
+        </div>
+        <div class="grid2">
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">📍</span> Trải nghiệm trên đường</div>
+              <ul class="poi-list">
+                <li><span class="pn">Cung đường HCM nhánh Tây <small>Đèo, rừng, suối — dừng chụp ảnh & duỗi chân</small></span><span class="price free">Miễn phí</span></li>
+                <li><span class="pn">Thị trấn Khâm Đức / A Lưới <small>Điểm nghỉ giữa chặng, ăn trưa</small></span><span class="price free">—</span></li>
+                <li><span class="pn">Khe Sanh (chiều) <small>Vào thị trấn nghỉ; tham quan kỹ vào Ngày 6</small></span><span class="price free">—</span></li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🍜</span> Ăn gì</div>
+              <div class="chips">
+                <span class="chip">Cơm/đồ rừng tại Khâm Đức – A Lưới</span>
+                <span class="chip">Thịt trâu lá trơng (Hướng Hóa) <span class="cprice">~120k</span></span>
+                <span class="chip">Cháo bột (cháo vạt giường) <span class="cprice">~30k</span></span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🛏️</span> Ngủ ở đâu</div>
+              <div class="hotel">
+                <div class="h-it"><b>KS tại TP Đông Hà (2–3★)</b><span class="hp">350–700k</span><small>Thuận tiện cho cụm DMZ ngày mai</small></div>
+                <div class="h-it"><b>Nhà nghỉ thị trấn Khe Sanh</b><span class="hp">250–450k</span><small>Bình dân, ngay đường mòn HCM</small></div>
+              </div>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🎁</span> Đặc sản mua về</div>
+              <div class="chips">
+                <span class="chip buy">Cà phê Khe Sanh</span><span class="chip buy">Tiêu Quảng Trị</span>
+                <span class="chip buy">Chuối mật mốc Hướng Hóa</span><span class="chip buy">Bơ Khe Sanh</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="callout drive"><b>Tài xế (rất quan trọng):</b> Đây là chặng dài & nhiều đèo nhất. Nên <b>khởi hành từ sáng sớm (5–6h)</b>, chia nhiều điểm nghỉ. Xác nhận với nhà xe về <b>giờ lái an toàn</b> (không quá 4h liên tục / 10h/ngày) — với hành trình 15 ngày, cân nhắc tài xế thứ 2 hỗ trợ những ngày dài. Đổ xăng đầy tại Ngọc Hồi; cây xăng trên cung này thưa.</div>
+        <div class="callout warn"><b>Thời tiết:</b> Mùa mưa Trường Sơn — mây mù, mưa rào bất chợt làm trơn đường & hạn chế tầm nhìn. Ra tới Quảng Trị có thể gặp <b>gió Lào</b> khô nóng (36–39°C). Mang theo nước, áo mưa.</div>
+      </div>
+    </article>
+
+    <!-- ===== NGÀY 6 ===== -->
+    <article class="day">
+      <div class="day-top ts">
+        <div class="day-badge ts"><span class="d">NGÀY</span><span class="nn">6</span></div>
+        <div class="day-title"><h3>DMZ Quảng Trị → Phong Nha (Quảng Bình)</h3>
+          <div class="meta">Sân bay Tà Cơn · Hiền Lương – Bến Hải · Địa đạo Vịnh Mốc → làng du lịch Phong Nha</div></div>
+        <div class="day-tags"><span class="tag km">~200 km · 5–6h</span><span class="tag">Trường Sơn</span><span class="tag bed">🛏 Phong Nha</span></div>
+      </div>
+      <div class="day-body">
+        <p class="blurb">Một bảo tàng chiến tranh ngoài trời: căn cứ Tà Cơn với xác máy bay – xe tăng, đôi bờ Hiền Lương – Bến Hải nơi từng chia cắt đất nước ở vĩ tuyến 17, và làng hầm Vịnh Mốc 3 tầng trong lòng đất ven biển. Chiều di chuyển ra Phong Nha, ngủ tại làng du lịch.</p>
+        <div class="gallery">
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/2/28/Khe_Sanh%2C_Vietnam_%2849016464387%29.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Vùng Khe Sanh / Tà Cơn</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/3/31/Benhairiver1.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Cầu Hiền Lương bắc qua sông Bến Hải</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/7/7d/The_Structureplan_of_Vinh_Moc_Tunnels.JPG" onerror="this.parentNode.style.display='none'"><figcaption>Sơ đồ 3 tầng Địa đạo Vịnh Mốc</figcaption></figure>
+        </div>
+        <div class="grid2">
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">📍</span> Điểm tham quan</div>
+              <ul class="poi-list">
+                <li><span class="pn">Sân bay Tà Cơn (Khe Sanh) <small>Máy bay, xe tăng, đại bác; mở 7–17h</small></span><span class="price">40.000đ</span></li>
+                <li><span class="pn">Đôi bờ Hiền Lương – Bến Hải <small>Cầu, cột cờ, tượng đài Khát vọng thống nhất</small></span><span class="price free">Miễn phí</span></li>
+                <li><span class="pn">Địa đạo Vịnh Mốc <small>Gần 2km, 3 tầng sát biển; mang đèn pin</small></span><span class="price">50.000đ</span></li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🍜</span> Ăn gì</div>
+              <div class="chips">
+                <span class="chip">Bún hến Mai Xá <span class="cprice">~25k</span></span>
+                <span class="chip">Cháo canh Quảng Bình <span class="cprice">~30k</span></span>
+                <span class="chip">Gà nướng – cơm lam Phong Nha <span class="cprice">~180k</span></span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🛏️</span> Ngủ ở đâu</div>
+              <div class="hotel">
+                <div class="h-it"><b>Homestay/farmstay làng Phong Nha</b><span class="hp">250–500k</span><small>Sân vườn rộng, dễ đậu xe lớn, hợp đoàn</small></div>
+                <div class="h-it"><b>KS trung tâm TT Phong Nha (2–3★)</b><span class="hp">400–800k</span><small>Gần bến thuyền, dậy sớm đi động trước đoàn lớn</small></div>
+              </div>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🎁</span> Đặc sản mua về</div>
+              <div class="chips">
+                <span class="chip buy">Khoai deo Quảng Bình</span><span class="chip buy">Nước mắm Bảo Ninh</span>
+                <span class="chip buy">Mực/cá khô</span><span class="chip buy">Sâm Bố Chính</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="callout tip"><b>Phong tục:</b> Đây là vùng di tích chiến tranh & gần nhiều nghĩa trang liệt sĩ. Ăn mặc lịch sự kín đáo, đi nhẹ nói khẽ, không leo trèo lên xe tăng/máy bay trưng bày. Trong địa đạo giữ im lặng, không sờ kết cấu hầm.</div>
+        <div class="callout drive"><b>Tài xế:</b> QL9 Đông Hà – Khe Sanh đèo nhưng nhựa tốt. Vịnh Mốc cách QL1 ~13km đường nhỏ ven biển, xe lớn vào được nhưng đi chậm. Các điểm đều có bãi đỗ rộng.</div>
+      </div>
+    </article>
+
+    <!-- ===== NGÀY 7 ===== -->
+    <article class="day">
+      <div class="day-top ts">
+        <div class="day-badge ts"><span class="d">NGÀY</span><span class="nn">7</span></div>
+        <div class="day-title"><h3>Vương quốc hang động Phong Nha – Kẻ Bàng</h3>
+          <div class="meta">Động Thiên Đường · Động Phong Nha (thuyền sông Son) · Sông Chày – Hang Tối (tùy chọn)</div></div>
+        <div class="day-tags"><span class="tag km">Loanh quanh ~40 km</span><span class="tag">Trường Sơn ★ Di sản UNESCO</span><span class="tag bed">🛏 Phong Nha</span></div>
+      </div>
+      <div class="day-body">
+        <p class="blurb">Trọn một ngày cho Di sản Thiên nhiên Thế giới — vương quốc hang động kỳ vĩ bậc nhất Việt Nam. Sáng khám phá Động Thiên Đường lộng lẫy (mát lạnh 18–22°C); chiều xuôi thuyền trên sông Son vào Động Phong Nha huyền ảo. Nhóm ưa mạo hiểm có thể chọn zipline – tắm bùn ở Sông Chày – Hang Tối.</p>
+        <div class="gallery">
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/8/88/Grotte_Thien_Duong.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Thạch nhũ trong Động Thiên Đường</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/2/2d/PhongNhaCave2.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Lòng Động Phong Nha nhìn từ sông ngầm</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/c/c9/Phongnhakebang6.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Núi đá vôi Phong Nha – Kẻ Bàng</figcaption></figure>
+        </div>
+        <div class="grid2">
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">📍</span> Điểm tham quan & giá vé</div>
+              <ul class="poi-list">
+                <li><span class="pn">Động Thiên Đường <small>Gồm xe điện đưa đón; 1km sàn gỗ</small></span><span class="price">270.000đ</span></li>
+                <li><span class="pn">Động Phong Nha (thuyền sông Son) <small>Vé 150k + thuyền 550k/12 khách → ghép đoàn</small></span><span class="price">150.000đ</span></li>
+                <li><span class="pn">Sông Chày – Hang Tối <small>Gói đầy đủ zipline + tắm bùn (tùy chọn)</small></span><span class="price">110–450k</span></li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🍜</span> Ăn gì</div>
+              <div class="chips">
+                <span class="chip">Lẩu cá khoai <span class="cprice">~150k</span></span>
+                <span class="chip">Bánh xèo Quảng Hòa <span class="cprice">~40k</span></span>
+                <span class="chip">Gà nướng – cơm lam <span class="cprice">~180k</span></span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🛏️</span> Ngủ ở đâu</div>
+              <div class="hotel">
+                <div class="h-it"><b>Ở lại homestay/KS Phong Nha</b><span class="hp">250–800k</span><small>Tối thư giãn ở làng du lịch ven sông Son</small></div>
+              </div>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🎁</span> Đặc sản mua về</div>
+              <div class="chips">
+                <span class="chip buy">Khoai deo</span><span class="chip buy">Hải sản khô</span><span class="chip buy">Rượu Võ Xá</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="callout warn"><b>Trong hang:</b> KHÔNG sờ vào thạch nhũ (làm hỏng quá trình tạo nhũ), không khắc tên, không xả rác. Đi đúng lối có lan can. Trên thuyền sông Son mặc áo phao đầy đủ. Mang theo áo khoác mỏng vì trong động rất mát.</div>
+        <div class="callout tip"><b>Mẹo:</b> Đi Động Thiên Đường sớm để tránh đông và nắng nóng đường lên. Trẻ dưới 1m miễn phí; dưới 1,3m miễn vé thuyền Phong Nha.</div>
+      </div>
+    </article>
+
+    <!-- ===== NGÀY 8 ===== -->
+    <article class="day">
+      <div class="day-top ts">
+        <div class="day-badge ts"><span class="d">NGÀY</span><span class="nn">8</span></div>
+        <div class="day-title"><h3>Phong Nha → Đồng Lộc → Kim Liên (Vinh) → Ninh Bình</h3>
+          <div class="meta">Ngày chuyển chặng dài · viếng Ngã ba Đồng Lộc & quê Bác trên đường ra Bắc</div></div>
+        <div class="day-tags"><span class="tag km">~430 km · 8–9h (nhiều cao tốc)</span><span class="tag">Trường Sơn</span><span class="tag bed">🛏 Ninh Bình</span></div>
+      </div>
+      <div class="day-body">
+        <p class="blurb">Ngày "về nguồn" và chuyển chặng. Dừng viếng Ngã ba Đồng Lộc — tọa độ lửa nơi 10 nữ thanh niên xung phong hy sinh; ghé Làng Sen – Kim Liên quê hương Chủ tịch Hồ Chí Minh. Chiều tối tới Ninh Bình, nghỉ ngơi cho ngày khám phá "Hạ Long trên cạn".</p>
+        <div class="gallery">
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/7/74/Lighting_incense_at_the_Dong_Loc_Junction_memorial.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Dâng hương tại Ngã ba Đồng Lộc</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/8/82/Kim_Lien_Monuments_Park.JPG" onerror="this.parentNode.style.display='none'"><figcaption>Khu di tích Kim Liên — quê Bác</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/6/61/Cualovedem.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Biển Cửa Lò, Nghệ An</figcaption></figure>
+        </div>
+        <div class="grid2">
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">📍</span> Điểm dừng</div>
+              <ul class="poi-list">
+                <li><span class="pn">Ngã ba Đồng Lộc (Hà Tĩnh) <small>Khu mộ 10 cô, tháp chuông, bảo tàng</small></span><span class="price free">Miễn phí</span></li>
+                <li><span class="pn">Kim Liên – Làng Sen & Hoàng Trù <small>Quê nội & quê ngoại Bác Hồ</small></span><span class="price free">Miễn phí</span></li>
+                <li><span class="pn">(Tùy chọn) Biển Cửa Lò <small>Nếu kịp giờ, dừng chân duỗi chân</small></span><span class="price free">Miễn phí</span></li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🍜</span> Ăn gì</div>
+              <div class="chips">
+                <span class="chip">Cháo lươn / súp lươn Vinh <span class="cprice">~35k</span></span>
+                <span class="chip">Bánh mướt Nghệ An <span class="cprice">~20k</span></span>
+                <span class="chip">Hến sông La (Hà Tĩnh) <span class="cprice">~30k</span></span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🛏️</span> Ngủ ở đâu</div>
+              <div class="hotel">
+                <div class="h-it"><b>Homestay khu Tam Cốc – Hang Múa</b><span class="hp">300–600k</span><small>View đồng lúa – núi đá, dorm rẻ cho nhóm</small></div>
+                <div class="h-it"><b>KS trung tâm TP Ninh Bình (2–3★)</b><span class="hp">500–900k</span><small>Dễ đậu xe, gần quán cơm cháy – thịt dê</small></div>
+              </div>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🎁</span> Đặc sản mua về</div>
+              <div class="chips">
+                <span class="chip buy">Kẹo cu đơ Hà Tĩnh</span><span class="chip buy">Cam Vinh</span>
+                <span class="chip buy">Tương Nam Đàn</span><span class="chip buy">Nhút Thanh Chương</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="callout tip"><b>Phong tục:</b> Đồng Lộc & Kim Liên là nơi linh thiêng — trang phục nghiêm túc, đi nhẹ nói khẽ, tắt nhạc/chuông điện thoại. Tại khu mộ 10 cô, nhiều người dâng hoa cúc, gương, lược, bồ kết theo phong tục.</div>
+        <div class="callout drive"><b>Tài xế:</b> Ngày dài nhưng phần lớn là cao tốc/QL1 phẳng — cả đoàn tranh thủ ngủ. Đồng Lộc & Kim Liên đều có bãi đỗ rộng miễn phí, có xe điện nội khu. Khởi hành sau khi đi động sáng (Ngày 7 nên đẩy động sớm để Ngày 8 đi sớm).</div>
+      </div>
+    </article>
+
+    <!-- ===== NGÀY 9 ===== -->
+    <article class="day">
+      <div class="day-top" style="background:linear-gradient(110deg,rgba(192,138,45,.14),transparent)">
+        <div class="day-badge" style="background:linear-gradient(140deg,var(--gold),#8a611c)"><span class="d">NGÀY</span><span class="nn">9</span></div>
+        <div class="day-title"><h3>Ninh Bình → Hà Nội</h3>
+          <div class="meta">Tràng An · Hang Múa · Bái Đính / Hoa Lư → tối ra thủ đô</div></div>
+        <div class="day-tags"><span class="tag km">~110 km</span><span class="tag" style="background:#fbf1da;color:#8a611c;border-color:#f0d9ac">Quay đầu</span><span class="tag bed">🛏 Hà Nội</span></div>
+      </div>
+      <div class="day-body">
+        <p class="blurb">"Hạ Long trên cạn" với núi đá vôi, sông nước uốn lượn và hang xuyên thủy. Đi thuyền Tràng An giữa cảnh thần tiên, leo ~500 bậc Hang Múa ngắm toàn cảnh Tam Cốc, viếng quần thể chùa Bái Đính lớn nhất Đông Nam Á. Chiều tối lên Hà Nội.</p>
+        <div class="gallery">
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/0/08/Muaxuantamcoc.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Tam Cốc — quần thể Tràng An, Ninh Bình</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/b/b2/Chua_Bai_Dinh_X8.JPG" onerror="this.parentNode.style.display='none'"><figcaption>Quần thể chùa Bái Đính</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/f/f8/Codohoalu1-Model.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Mô hình cố đô Hoa Lư</figcaption></figure>
+        </div>
+        <div class="grid2">
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">📍</span> Điểm tham quan & giá vé</div>
+              <ul class="poi-list">
+                <li><span class="pn">Tràng An (thuyền ~3h) <small>Hang xuyên thủy + đền; mỗi thuyền 4–5 khách</small></span><span class="price">250.000đ</span></li>
+                <li><span class="pn">Hang Múa <small>~500 bậc lên Ngọa Long Sơn, view đẹp nhất</small></span><span class="price">100.000đ</span></li>
+                <li><span class="pn">Chùa Bái Đính <small>Vào cửa free; xe điện ~60k, lên Bảo Tháp ~50k</small></span><span class="price free">Miễn phí</span></li>
+                <li><span class="pn">Cố đô Hoa Lư (đền Đinh – Lê) <small>Kinh đô đầu tiên 968–1010</small></span><span class="price">20.000đ</span></li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🍜</span> Ăn gì</div>
+              <div class="chips">
+                <span class="chip">Cơm cháy Ninh Bình <span class="cprice">~60k</span></span>
+                <span class="chip">Thịt dê núi <span class="cprice">~150k</span></span>
+                <span class="chip">Ốc núi <span class="cprice">~120k</span></span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🛏️</span> Ngủ ở đâu (Hà Nội)</div>
+              <div class="hotel">
+                <div class="h-it"><b>KS rìa Phố cổ (2–3★)</b><span class="hp">600k–1.2tr</span><small>Gần ga / Lý Thường Kiệt — đường rộng cho xe lớn đón trả</small></div>
+                <div class="h-it"><b>Hostel/KS mini Phố cổ</b><span class="hp">250–600k</span><small>Trung tâm; ngõ nhỏ, xe 16 chỗ thả khách đầu phố lớn</small></div>
+              </div>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🎁</span> Đặc sản mua về</div>
+              <div class="chips">
+                <span class="chip buy">Cơm cháy đóng gói</span><span class="chip buy">Mắm tép Gia Viễn</span>
+                <span class="chip buy">Rượu Kim Sơn</span><span class="chip buy">Thêu ren Văn Lâm</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="callout tip"><b>Phong tục:</b> Vào đền Đinh – Lê, chùa Bái Đính: trang phục kín đáo, bỏ mũ nón, không chỉ tay vào tượng. Nên <b>bồi dưỡng (tip) người chèo đò</b> — đây là phong tục địa phương.</div>
+        <div class="callout warn"><b>Thời tiết Bắc Bộ:</b> Hè nóng ẩm 30–37°C, chiều dễ mưa dông. Đi thuyền & leo Hang Múa vào buổi sáng sớm. Mang mũ, nước, áo mưa gọn.</div>
+      </div>
+    </article>
+
+    <!-- ===== NGÀY 10 ===== -->
+    <article class="day">
+      <div class="day-top" style="background:linear-gradient(110deg,rgba(192,138,45,.14),transparent)">
+        <div class="day-badge" style="background:linear-gradient(140deg,var(--gold),#8a611c)"><span class="d">NGÀY</span><span class="nn">10</span></div>
+        <div class="day-title"><h3>Hà Nội — Điểm quay đầu</h3>
+          <div class="meta">Lăng Bác · Văn Miếu · Hồ Gươm · Phố cổ · Hồ Tây</div></div>
+        <div class="day-tags"><span class="tag km">Trong thành phố</span><span class="tag" style="background:#fbf1da;color:#8a611c;border-color:#f0d9ac">Quay đầu · nghỉ ngơi</span><span class="tag bed">🛏 Hà Nội</span></div>
+      </div>
+      <div class="day-body">
+        <p class="blurb">Một ngày trọn vẹn ở thủ đô ngàn năm văn hiến — cũng là cột mốc giữa hành trình để cả đoàn "sạc pin". Viếng Lăng Bác, dạo Văn Miếu, vòng Hồ Gươm, lạc vào 36 phố phường và thưởng thức ẩm thực đỉnh cao: phở, bún chả, cà phê trứng.</p>
+        <div class="gallery">
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/1/1c/Hoan_Kiem.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Hồ Hoàn Kiếm</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/f/fd/L%C4%83ng_B%C3%A1c_-_NKS.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Lăng Chủ tịch Hồ Chí Minh</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/3/39/Hanoi_Temple_of_Literature_%28cropped%29.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Văn Miếu – Quốc Tử Giám</figcaption></figure>
+        </div>
+        <div class="grid2">
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">📍</span> Điểm tham quan & giá vé</div>
+              <ul class="poi-list">
+                <li><span class="pn">Lăng Bác & Quảng trường Ba Đình <small>Sáng; nghỉ thứ 2 & 6 — kiểm tra lịch trước</small></span><span class="price free">Miễn phí</span></li>
+                <li><span class="pn">Văn Miếu – Quốc Tử Giám <small>HSSV/người &gt;60: 35k</small></span><span class="price">70.000đ</span></li>
+                <li><span class="pn">Hồ Hoàn Kiếm & Đền Ngọc Sơn <small>Dạo hồ free; vào đền 50k</small></span><span class="price">50.000đ</span></li>
+                <li><span class="pn">Phố cổ 36 phố phường & Hồ Tây <small>Chùa Trấn Quốc, cà phê, mua sắm</small></span><span class="price free">Miễn phí</span></li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🍜</span> Ăn gì</div>
+              <div class="chips">
+                <span class="chip"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Ph%E1%BB%9F_b%C3%B2%2C_C%E1%BA%A7u_Gi%E1%BA%A5y%2C_H%C3%A0_N%E1%BB%99i.jpg/120px-Ph%E1%BB%9F_b%C3%B2%2C_C%E1%BA%A7u_Gi%E1%BA%A5y%2C_H%C3%A0_N%E1%BB%99i.jpg" onerror="this.style.display='none'">Phở Hà Nội <span class="cprice">~50k</span></span>
+                <span class="chip"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/B%C3%BAn_ch%E1%BA%A3_Th%E1%BB%A5y_Khu%C3%AA.jpg/120px-B%C3%BAn_ch%E1%BA%A3_Th%E1%BB%A5y_Khu%C3%AA.jpg" onerror="this.style.display='none'">Bún chả <span class="cprice">~45k</span></span>
+                <span class="chip"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/C%C3%A0_ph%C3%AA_tr%E1%BB%A9ng.jpg/120px-C%C3%A0_ph%C3%AA_tr%E1%BB%A9ng.jpg" onerror="this.style.display='none'">Cà phê trứng <span class="cprice">~35k</span></span>
+                <span class="chip"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Banh_cuon.jpg/120px-Banh_cuon.jpg" onerror="this.style.display='none'">Bánh cuốn Thanh Trì <span class="cprice">~35k</span></span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🛏️</span> Ngủ ở đâu</div>
+              <div class="hotel">
+                <div class="h-it"><b>Ở lại KS Hà Nội đêm 2</b><span class="hp">250k–1.2tr</span><small>Tối dạo phố đi bộ Hồ Gươm (cuối tuần) / bia Tạ Hiện</small></div>
+              </div>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🎁</span> Đặc sản mua về</div>
+              <div class="chips">
+                <span class="chip buy">Ô mai Hàng Đường</span><span class="chip buy">Bánh cốm Hàng Than</span>
+                <span class="chip buy">Trà sen Hồ Tây</span><span class="chip buy">Gốm Bát Tràng</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="callout warn"><b>Phong tục tại Lăng Bác:</b> KHÔNG mặc quần đùi/váy ngắn/áo sát nách; bỏ mũ nón; <b>giữ im lặng tuyệt đối</b>, đi thành hàng, không quay phim – chụp ảnh bên trong. Phải gửi toàn bộ túi xách, máy ảnh, điện thoại tại quầy trước khi viếng.</div>
+        <div class="callout drive"><b>Tài xế:</b> Phố cổ ngõ nhỏ, nhiều phố một chiều, cấm xe lớn theo giờ — xe 16 chỗ thả/đón khách ở trục lớn (Đinh Tiên Hoàng, Trần Quang Khải) và đỗ ở bãi gầm cầu Chương Dương / gần ga. Cuối tuần khu Hồ Gươm cấm xe (phố đi bộ).</div>
+      </div>
+    </article>
+
+    <!-- ===== NGÀY 11 ===== -->
+    <article class="day">
+      <div class="day-top bi">
+        <div class="day-badge bi"><span class="d">NGÀY</span><span class="nn">11</span></div>
+        <div class="day-title"><h3>Hà Nội → Sầm Sơn → Đồng Hới</h3>
+          <div class="meta">"Rẽ phải xuống biển" · QL1 / ven biển · tắm biển Sầm Sơn rồi xuôi Nam</div></div>
+        <div class="day-tags"><span class="tag km">~540 km · 9–10h</span><span class="tag" style="background:#eaf3f7;color:var(--bien-dark);border-color:#c5e0ea">Đường biển</span><span class="tag bed">🛏 Đồng Hới</span></div>
+      </div>
+      <div class="day-body">
+        <p class="blurb">Bắt đầu chặng hai: chia tay núi rừng, ôm lấy bờ biển. Ghé Sầm Sơn (Thanh Hóa) tắm biển, ăn hải sản và nem chua giữa trưa, rồi tiếp tục hành trình dài về Đồng Hới — thành phố biển yên bình bên sông Nhật Lệ.</p>
+        <div class="gallery">
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Sam_Son_beach.jpg/960px-Sam_Son_beach.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Bãi biển Sầm Sơn, Thanh Hóa</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/C%E1%BB%95ng_Nam.jpg/960px-C%E1%BB%95ng_Nam.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Thành nhà Hồ (điểm tùy chọn)</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/b/b4/C%E1%BB%95ng_th%C3%A0nh_c%E1%BB%95_Qu%E1%BA%A3ng_B%C3%ACnh_-_panoramio.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Quảng Bình Quan, Đồng Hới</figcaption></figure>
+        </div>
+        <div class="grid2">
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">📍</span> Điểm dừng</div>
+              <ul class="poi-list">
+                <li><span class="pn">Biển Sầm Sơn <small>Tắm biển, hòn Trống Mái, đền Độc Cước</small></span><span class="price free">Miễn phí</span></li>
+                <li><span class="pn">(Tùy chọn) Thành nhà Hồ <small>Di sản UNESCO, cách ~45km</small></span><span class="price">40.000đ</span></li>
+                <li><span class="pn">Quảng Bình Quan (Đồng Hới) <small>Cổng thành cổ, đẹp khi lên đèn</small></span><span class="price free">Miễn phí</span></li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🍜</span> Ăn gì</div>
+              <div class="chips">
+                <span class="chip">Hải sản Sầm Sơn <span class="cprice">~200k</span></span>
+                <span class="chip">Nem chua Thanh Hóa <span class="cprice">~50k</span></span>
+                <span class="chip">Bánh bèo / cháo hàu Nhật Lệ <span class="cprice">~30k</span></span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🛏️</span> Ngủ ở đâu (Đồng Hới)</div>
+              <div class="hotel">
+                <div class="h-it"><b>KS ven biển Nhật Lệ (2–3★)</b><span class="hp">400–900k</span><small>Gần biển, bãi đỗ xe lớn</small></div>
+                <div class="h-it"><b>Nhà nghỉ trung tâm Đồng Hới</b><span class="hp">250–500k</span><small>Gần ga & chợ, giá rẻ cho đoàn</small></div>
+              </div>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🎁</span> Đặc sản mua về</div>
+              <div class="chips">
+                <span class="chip buy">Nem chua Thanh Hóa</span><span class="chip buy">Chè lam Phủ Quảng</span>
+                <span class="chip buy">Khoai deo · Mực khô (Q.Bình)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="callout warn"><b>Lưu ý du lịch biển:</b> Ở Sầm Sơn nên <b>hỏi & thỏa thuận giá trước</b> khi mua hải sản, thuê ghế/phao/chụp ảnh để tránh "chặt chém". Tắm trong khu vực có cờ/biển báo an toàn — biển mùa hè có thể có sóng lớn & dòng xoáy.</div>
+        <div class="callout drive"><b>Tài xế:</b> Ngày di chuyển dài nhất chặng biển — phần lớn cao tốc Bắc–Nam & QL1. Khởi hành sớm, kết hợp nghỉ trưa + tắm biển Sầm Sơn làm điểm dừng lớn. Nếu đoàn muốn thong thả, có thể tách: ngủ Vinh/Hà Tĩnh 1 đêm (cộng 1 ngày).</div>
+      </div>
+    </article>
+
+    <!-- ===== NGÀY 12 ===== -->
+    <article class="day">
+      <div class="day-top bi">
+        <div class="day-badge bi"><span class="d">NGÀY</span><span class="nn">12</span></div>
+        <div class="day-title"><h3>Đồng Hới → Huế</h3>
+          <div class="meta">Sáng biển Nhật Lệ · chiều cố đô: Đại Nội, lăng tẩm, ca Huế trên sông Hương</div></div>
+        <div class="day-tags"><span class="tag km">~170 km · 4h</span><span class="tag" style="background:#eaf3f7;color:var(--bien-dark);border-color:#c5e0ea">Đường biển</span><span class="tag bed">🛏 Huế</span></div>
+      </div>
+      <div class="day-body">
+        <p class="blurb">Sáng thong thả tắm biển Nhật Lệ, trưa vào cố đô Huế trầm mặc bên sông Hương. Khám phá Đại Nội uy nghi, lăng Khải Định khảm sành sứ tinh xảo, chùa Thiên Mụ; tối nghe ca Huế trên thuyền rồng thả đèn hoa đăng.</p>
+        <div class="gallery">
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/4/40/Th%C3%A0nh_ph%E1%BB%91_Hu%E1%BA%BF_nh%C3%ACn_t%E1%BB%AB_tr%C3%AAn_cao_(2).jpg" onerror="this.parentNode.style.display='none'"><figcaption>Thành phố Huế & sông Hương</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/b/b9/%C4%90%E1%BA%A1i_n%E1%BB%99i.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Đại Nội — Hoàng thành Huế</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Khai_Dinh_tomb_Hue_%2827767136409%29.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Lăng Khải Định</figcaption></figure>
+        </div>
+        <div class="grid2">
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">📍</span> Điểm tham quan & giá vé</div>
+              <ul class="poi-list">
+                <li><span class="pn">Đại Nội (Hoàng thành) <small>Combo Đại Nội + 2 lăng ~420k tiết kiệm</small></span><span class="price">200.000đ</span></li>
+                <li><span class="pn">Lăng Khải Định <small>Khảm sành sứ Đông–Tây cực tinh xảo</small></span><span class="price">150.000đ</span></li>
+                <li><span class="pn">Lăng Tự Đức <small>Đẹp như công viên, hồ sen thơ mộng</small></span><span class="price">150.000đ</span></li>
+                <li><span class="pn">Chùa Thiên Mụ <small>Tháp Phước Duyên 7 tầng bên sông</small></span><span class="price free">Miễn phí</span></li>
+                <li><span class="pn">Ca Huế trên thuyền rồng (tối) <small>Đi nhóm thuê nguyên thuyền rẻ hơn</small></span><span class="price">~100–150k</span></li>
+              </ul>
+            </div>
+          </div>
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🍜</span> Ăn gì</div>
+              <div class="chips">
+                <span class="chip"><img src="https://upload.wikimedia.org/wikipedia/commons/0/00/Bun-Bo-Hue-from-Huong-Giang-2011.jpg" onerror="this.style.display='none'">Bún bò Huế <span class="cprice">~45k</span></span>
+                <span class="chip"><img src="https://upload.wikimedia.org/wikipedia/commons/6/68/B%C3%A1nh_b%C3%A8o%2C_b%E1%BB%99t_l%E1%BB%8Dc%2C_nem_chua.jpg" onerror="this.style.display='none'">Bánh bèo, nậm, lọc <span class="cprice">~40k</span></span>
+                <span class="chip"><img src="https://upload.wikimedia.org/wikipedia/commons/5/5c/H%E1%BA%BFn_tr%E1%BB%99n.jpg" onerror="this.style.display='none'">Cơm hến <span class="cprice">~25k</span></span>
+              </div>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🛏️</span> Ngủ ở đâu</div>
+              <div class="hotel">
+                <div class="h-it"><b>KS khu Phạm Ngũ Lão (phố Tây)</b><span class="hp">300–550k</span><small>Trung tâm, gần sông Hương & phố đi bộ</small></div>
+                <div class="h-it"><b>KS 2★ khu Nguyễn Công Trứ</b><span class="hp">450–700k</span><small>Có chỗ đậu xe lớn — gọi đặt báo có xe to</small></div>
+              </div>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🎁</span> Đặc sản mua về</div>
+              <div class="chips">
+                <span class="chip buy">Mè xửng Huế</span><span class="chip buy">Tôm chua</span>
+                <span class="chip buy">Nón lá bài thơ</span><span class="chip buy">Trà cung đình</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="callout tip"><b>Phong tục:</b> Đại Nội, lăng tẩm và chùa — ăn mặc kín đáo (che vai, gối), không leo trèo/sờ chạm hiện vật, bia đá, tượng. Lăng là nơi an nghỉ của vua chúa nên giữ thái độ trang nghiêm.</div>
+        <div class="callout warn"><b>Thời tiết:</b> Huế mùa khô, nắng nóng gay gắt 33–38°C, các lăng & Đại Nội ít bóng mát — tham quan sáng sớm hoặc chiều muộn, mang nón, ô, kem chống nắng, nhiều nước.</div>
+      </div>
+    </article>
+
+    <!-- ===== NGÀY 13 ===== -->
+    <article class="day">
+      <div class="day-top bi">
+        <div class="day-badge bi"><span class="d">NGÀY</span><span class="nn">13</span></div>
+        <div class="day-title"><h3>Huế → Đèo Hải Vân → Đà Nẵng → Hội An</h3>
+          <div class="meta">Cung đèo ven biển đẹp nhất VN · Ngũ Hành Sơn · phố cổ đèn lồng về đêm</div></div>
+        <div class="day-tags"><span class="tag km">~130 km · 3–4h + tham quan</span><span class="tag" style="background:#eaf3f7;color:var(--bien-dark);border-color:#c5e0ea">Đường biển</span><span class="tag bed">🛏 Hội An</span></div>
+      </div>
+      <div class="day-body">
+        <p class="blurb">Vượt đèo Hải Vân "Thiên hạ đệ nhất hùng quan" ngắm biển mây. Ghé Đà Nẵng: Ngũ Hành Sơn, biển Mỹ Khê, cầu Rồng. Chiều về Hội An — phố cổ vàng rêu phong, đèn lồng rực rỡ, thả đèn hoa đăng trên sông Hoài. (Mê Cầu Vàng có thể thêm Bà Nà Hills — xem ghi chú.)</p>
+        <div class="gallery">
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/c/ce/Ngu_hanh_son_toan_canh.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Toàn cảnh Ngũ Hành Sơn, Đà Nẵng</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/f/f3/PhoCoHoiAn.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Phố cổ Hội An</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Cau_Nhat_Ban.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Chùa Cầu — biểu tượng Hội An</figcaption></figure>
+        </div>
+        <div class="grid2">
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">📍</span> Điểm tham quan & giá vé</div>
+              <ul class="poi-list">
+                <li><span class="pn">Đèo Hải Vân & Hải Vân Quan <small>Dừng ngắm cảnh, chụp ảnh</small></span><span class="price free">Miễn phí</span></li>
+                <li><span class="pn">Ngũ Hành Sơn (Đà Nẵng) <small>Thang máy lên Thủy Sơn +15k</small></span><span class="price">40.000đ</span></li>
+                <li><span class="pn">Vé tham quan phố cổ Hội An <small>Chọn 3/21 điểm di tích</small></span><span class="price">80.000đ</span></li>
+                <li><span class="pn">Thánh địa Mỹ Sơn (tùy chọn) <small>Gồm xe điện + show Chăm; cách ~40km</small></span><span class="price">100.000đ</span></li>
+                <li><span class="pn">(Tùy chọn) Bà Nà Hills – Cầu Vàng <small>Cáp treo khứ hồi; tốn thêm ~1 buổi</small></span><span class="price">~1.000.000đ</span></li>
+              </ul>
+            </div>
+          </div>
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🍜</span> Ăn gì</div>
+              <div class="chips">
+                <span class="chip"><img src="https://upload.wikimedia.org/wikipedia/commons/d/df/Mi_Quang_1A_Danang.jpg" onerror="this.style.display='none'">Mì Quảng <span class="cprice">~40k</span></span>
+                <span class="chip"><img src="https://upload.wikimedia.org/wikipedia/commons/1/18/Cao_l%E1%BA%A7u_%28144854_994%29.jpg" onerror="this.style.display='none'">Cao lầu Hội An <span class="cprice">~40k</span></span>
+                <span class="chip">Bánh mì Phượng <span class="cprice">~30k</span></span>
+                <span class="chip">Bánh tráng cuốn thịt heo <span class="cprice">~60k</span></span>
+              </div>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🛏️</span> Ngủ ở đâu (Hội An)</div>
+              <div class="hotel">
+                <div class="h-it"><b>Homestay/villa Cẩm Châu – Cẩm Thanh</b><span class="hp">400–900k</span><small>Sân vườn rộng đậu xe 16 chỗ, cách phố cổ 5–10'</small></div>
+                <div class="h-it"><b>KS bình dân khu An Hội</b><span class="hp">350–600k</span><small>Đi bộ qua cầu sang phố cổ, tiện thả đèn tối</small></div>
+              </div>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🎁</span> Đặc sản mua về</div>
+              <div class="chips">
+                <span class="chip buy">Đèn lồng Hội An</span><span class="chip buy">May đo nhanh / lụa</span>
+                <span class="chip buy">Chả bò Đà Nẵng</span><span class="chip buy">Mực rim me · Bánh khô mè</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="callout drive"><b>Tài xế:</b> Đèo Hải Vân quanh co, nhiều cua tay áo & sương sáng — đi chậm, số thấp khi đổ đèo (hoặc đi hầm Hải Vân nếu thời tiết xấu/gấp giờ, phí vài trăm nghìn). Phố cổ Hội An <b>cấm ô tô</b> — thả khách vòng ngoài, đậu ở bãi Hùng Vương / Lê Hồng Phong.</div>
+        <div class="callout tip"><b>Phong tục:</b> Phố cổ là di sản — không dựa/leo trèo lên nhà cổ & Chùa Cầu, hạn chế ồn về đêm trong khu dân cư. Tại Mỹ Sơn không leo trèo, khắc vẽ lên tháp gạch Chăm cổ.</div>
+      </div>
+    </article>
+
+    <!-- ===== NGÀY 14 ===== -->
+    <article class="day">
+      <div class="day-top bi">
+        <div class="day-badge bi"><span class="d">NGÀY</span><span class="nn">14</span></div>
+        <div class="day-title"><h3>Hội An → Quy Nhơn → (Phú Yên) → Nha Trang</h3>
+          <div class="meta">Bám biển Nam Trung Bộ · Eo Gió · ngắm Gành Đá Đĩa nếu kịp · ngủ phố biển Nha Trang</div></div>
+        <div class="day-tags"><span class="tag km">~510 km · 9–10h</span><span class="tag" style="background:#eaf3f7;color:var(--bien-dark);border-color:#c5e0ea">Đường biển</span><span class="tag bed">🛏 Nha Trang</span></div>
+      </div>
+      <div class="day-body">
+        <p class="blurb">Ngày bám biển dài. Dừng Quy Nhơn (đất võ Bình Định) ngắm Eo Gió hình vòng cung, ăn trưa hải sản & bánh xèo tôm nhảy. Nếu còn sáng, ghé Gành Đá Đĩa (Phú Yên) kỳ vĩ. Tối tới Nha Trang — thủ phủ du lịch biển miền Trung.</p>
+        <div class="gallery">
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Eo_Gi%C3%B3_-_Nh%C6%A1n_L%C3%BD.jpg/960px-Eo_Gi%C3%B3_-_Nh%C6%A1n_L%C3%BD.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Eo Gió, Nhơn Lý — Quy Nhơn</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Ky_Co_beach%2C_Quy_Nhon_city%2C_Binh_Dinh_province%2C_Vietnam.jpg/960px-Ky_Co_beach%2C_Quy_Nhon_city%2C_Binh_Dinh_province%2C_Vietnam.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Bãi biển Kỳ Co</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/5/58/Ganh_Da_Dia_in_2010.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Gành Đá Đĩa, Phú Yên</figcaption></figure>
+        </div>
+        <div class="grid2">
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">📍</span> Điểm dừng & giá vé</div>
+              <ul class="poi-list">
+                <li><span class="pn">Eo Gió (Nhơn Lý) <small>Eo biển vòng cung ngắm sóng vỗ vách đá</small></span><span class="price">23.000đ</span></li>
+                <li><span class="pn">Ghềnh Ráng – Tiên Sa & mộ Hàn Mặc Tử <small>Bãi đá trứng (bãi Hoàng Hậu)</small></span><span class="price free">Miễn phí</span></li>
+                <li><span class="pn">(Tùy chọn) Kỳ Co bằng cano <small>Combo cano + vé + ăn trưa</small></span><span class="price">~480–750k</span></li>
+                <li><span class="pn">(Nếu kịp) Gành Đá Đĩa – Phú Yên <small>Vạn cột đá bazan lục giác</small></span><span class="price">20.000đ</span></li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🍜</span> Ăn gì</div>
+              <div class="chips">
+                <span class="chip">Bánh xèo tôm nhảy (Quy Nhơn) <span class="cprice">~50k</span></span>
+                <span class="chip">Bún chả cá <span class="cprice">~35k</span></span>
+                <span class="chip">Mắt cá ngừ đại dương (Phú Yên) <span class="cprice">~50k</span></span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🛏️</span> Ngủ ở đâu (Nha Trang)</div>
+              <div class="hotel">
+                <div class="h-it"><b>KS khu Trần Phú / Hùng Vương (3★)</b><span class="hp">500–900k</span><small>Sát biển, phòng nhóm 3–4 giường, gần chợ Đầm</small></div>
+                <div class="h-it"><b>Hostel/guesthouse phố Tây</b><span class="hp">300–600k</span><small>Tiết kiệm, trung tâm ăn chơi</small></div>
+              </div>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🎁</span> Đặc sản mua về</div>
+              <div class="chips">
+                <span class="chip buy">Rượu Bàu Đá · Nem chợ Huyện</span><span class="chip buy">Bánh tráng nước dừa</span>
+                <span class="chip buy">Cá ngừ đại dương</span><span class="chip buy">Yến sào Khánh Hòa</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="callout drive"><b>Tài xế:</b> Chặng dài qua QL1A & các đoạn ven biển; có đèo Cù Mông, đèo Cả. Đường vào Nhơn Lý (Eo Gió) là tỉnh lộ nhỏ qua đồi cát, đi chậm. Khởi hành thật sớm để kịp về Nha Trang trước tối. Cả đoàn nghỉ ngơi trên các đoạn dài.</div>
+        <div class="callout warn"><b>Thời tiết & an toàn biển:</b> Nam Trung Bộ mùa khô, nắng đẹp nhưng UV rất cao — chống nắng kỹ. Biển Kỳ Co/Eo Gió có vùng nước sâu & sóng; chỉ tắm trong khu có phao & theo hướng dẫn.</div>
+      </div>
+    </article>
+
+    <!-- ===== NGÀY 15 ===== -->
+    <article class="day">
+      <div class="day-top bi">
+        <div class="day-badge bi"><span class="d">NGÀY</span><span class="nn">15</span></div>
+        <div class="day-title"><h3>Nha Trang → Phan Rang → Sài Gòn</h3>
+          <div class="meta">Sáng biển/tháp Chăm · ghé Phan Rang nắng gió · QL1 về điểm xuất phát</div></div>
+        <div class="day-tags"><span class="tag km">~445 km · 9–10h</span><span class="tag" style="background:#eaf3f7;color:var(--bien-dark);border-color:#c5e0ea">Đường biển · về đích</span><span class="tag bed">🏁 Sài Gòn</span></div>
+      </div>
+      <div class="day-body">
+        <p class="blurb">Buổi sáng cuối: tắm biển Nha Trang hoặc viếng Tháp Bà Ponagar. Trên đường về ghé Phan Rang (Ninh Thuận) — xứ nắng gió với tháp Chăm Po Klong Garai và vườn nho trĩu quả. Chiều tối khép lại vòng tròn xuyên Việt tại Sài Gòn.</p>
+        <div class="gallery">
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/NHA_TRANG_BAY_VIETNAM_JAN_2012_%286964085533%29.jpg/960px-NHA_TRANG_BAY_VIETNAM_JAN_2012_%286964085533%29.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Vịnh biển Nha Trang</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/f/ff/Ponagar_Tower_-_panoramio.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Tháp Bà Ponagar, Nha Trang</figcaption></figure>
+          <figure><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/4/4f/Po_Klong_Garai.jpg" onerror="this.parentNode.style.display='none'"><figcaption>Tháp Po Klong Garai, Phan Rang</figcaption></figure>
+        </div>
+        <div class="grid2">
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">📍</span> Điểm dừng & giá vé</div>
+              <ul class="poi-list">
+                <li><span class="pn">Tháp Bà Ponagar (Nha Trang) <small>Mượn áo choàng kín tại cổng</small></span><span class="price">30.000đ</span></li>
+                <li><span class="pn">Biển Nha Trang (Trần Phú) <small>Tắm sáng sớm trước khi đi</small></span><span class="price free">Miễn phí</span></li>
+                <li><span class="pn">Tháp Po Klong Garai (Phan Rang) <small>Cụm tháp Chăm thế kỷ 13 nguyên vẹn</small></span><span class="price">20.000đ</span></li>
+                <li><span class="pn">Vườn nho Thái An (tùy chọn) <small>Hái nho, thử mật nho – vang nho</small></span><span class="price">~30.000đ</span></li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🍜</span> Ăn gì</div>
+              <div class="chips">
+                <span class="chip">Bún cá / bún sứa Nha Trang <span class="cprice">~40k</span></span>
+                <span class="chip">Nem nướng Ninh Hòa <span class="cprice">~50k</span></span>
+                <span class="chip">Thịt cừu/dê nướng (Ninh Thuận) <span class="cprice">~120k</span></span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🎁</span> Đặc sản mua về</div>
+              <div class="chips">
+                <span class="chip buy">Yến sào · Rong nho</span><span class="chip buy">Bánh tráng xoài</span>
+                <span class="chip buy">Nho Ninh Thuận (tươi/sấy)</span><span class="chip buy">Táo · Tỏi · Vang nho</span>
+              </div>
+            </div>
+            <div class="block">
+              <div class="block-h"><span class="ic">🏁</span> Về đích</div>
+              <div class="callout tip" style="margin-top:0">Về tới Sài Gòn buổi tối, khép lại hành trình <b>~3.900 km</b> trọn vẹn cả núi rừng Trường Sơn lẫn biển xanh miền Trung. Đừng quên <b>bồi dưỡng & cảm ơn bác tài</b> đã đồng hành an toàn 15 ngày!</div>
+            </div>
+          </div>
+        </div>
+        <div class="callout drive"><b>Tài xế:</b> Chặng cuối dài qua đèo Ngoạn Mục/QL1 (Cà Ná, Phan Thiết, Long Khánh). Phan Rang → Sài Gòn ~340km (7–8h); nếu đi thẳng từ Nha Trang ~420km (9–10h). Khởi hành sớm, chia nghỉ tại Phan Thiết. Đường ra Vĩnh Hy/Hang Rái (nếu muốn ghé) là đèo ven biển đẹp nhưng cua gắt — cân nhắc quỹ thời gian.</div>
+        <div class="callout warn"><b>Thời tiết:</b> Ninh Thuận là vùng khô hạn & nắng gió nhất nước — nắng gắt, UV cao. Tháp Po Klong Garai vẫn là nơi đồng bào Chăm hành lễ: ăn mặc kín đáo, hỏi trước khi chụp người đang cúng.</div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ============ THỜI TIẾT ============ -->
+<section id="thoitiet" style="background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Đi giữa tháng 6 / 2026</div>
+      <h2>Thời tiết & khí hậu theo vùng</h2>
+      <p>Giữa tháng 6 là thời điểm "hai mùa hai miền": Tây Nguyên & Bắc Bộ vào mùa mưa/nắng nóng, còn duyên hải Nam Trung Bộ lại là <b>mùa khô đẹp nhất để tắm biển</b> — rất hợp với hướng đi núi-trước-biển-sau của hành trình.</p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3 style="display:flex;align-items:center;gap:10px"><span>⛅</span> Nhiệt độ & đặc điểm từng vùng</h3>
+        <div class="weather-row"><div class="wr-region">Đông Nam Bộ & Tây Nguyên <small>Ngày 1–4 · đầu mùa mưa, sáng nắng chiều dông; cao nguyên mát</small></div><span class="temp">20–34°C</span></div>
+        <div class="weather-row"><div class="wr-region">Trường Sơn / Quảng Trị – Hà Tĩnh – Nghệ An <small>Ngày 5–8 · GIÓ LÀO khô nóng gay gắt</small></div><span class="temp">36–40°C</span></div>
+        <div class="weather-row"><div class="wr-region">Hang động Phong Nha <small>Ngày 7 · trong hang mát lạnh quanh năm</small></div><span class="temp">18–22°C</span></div>
+        <div class="weather-row"><div class="wr-region">Đồng bằng Bắc Bộ (Ninh Bình – Hà Nội) <small>Ngày 9–10 · hè nóng ẩm, chiều mưa dông</small></div><span class="temp">30–38°C</span></div>
+        <div class="weather-row"><div class="wr-region">Duyên hải miền Trung & Nam Trung Bộ <small>Ngày 11–15 · MÙA KHÔ, nắng đẹp, biển êm</small></div><span class="temp">30–37°C</span></div>
+      </div>
+      <div class="card">
+        <h3 style="display:flex;align-items:center;gap:10px"><span>🌧️</span> Lưu ý khí hậu quan trọng</h3>
+        <ul style="padding-left:20px;display:grid;gap:11px;font-size:14.5px;margin-top:6px">
+          <li><b>Gió Lào (gió phơn Tây Nam):</b> Quảng Trị – Hà Tĩnh – Nghệ An giữa tháng 6 cực nóng & khô rát, có thể 39–40°C. Tham quan ngoài trời (Hiền Lương, Tà Cơn, Đồng Lộc, quê Bác) nên đi <b>sáng sớm</b>, mang nhiều nước.</li>
+          <li><b>Mưa dông chiều ở Tây Nguyên & Bắc Bộ:</b> Thường tạnh nhanh nhưng làm trơn đường đèo. Xếp hoạt động ngoài trời vào buổi sáng.</li>
+          <li><b>Mùa bão bắt đầu:</b> Giữa tháng 6 có thể xuất hiện áp thấp/bão sớm ở Biển Đông, ảnh hưởng Bắc Bộ & Bắc Trung Bộ — <b>theo dõi dự báo</b> trước các ngày di chuyển dài (Ngày 5, 8, 11) và khi tắm biển Sầm Sơn.</li>
+          <li><b>Nắng & UV mạnh ở miền Trung – Nam Trung Bộ:</b> Trời quang, biển đẹp nhưng nắng gắt buổi trưa. Tắm biển sáng sớm (5–7h) hoặc chiều (16–18h).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PHONG TỤC ============ -->
+<section id="phongtuc">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Đi cho khéo, cho đẹp lòng</div>
+      <h2>Phong tục, tập quán & lưu ý văn hóa</h2>
+      <p>Hành trình đi qua nhiều không gian nhạy cảm: buôn làng dân tộc, di tích chiến tranh, lăng tẩm, đền chùa, tháp Chăm và khu vực biên giới. Vài quy tắc để ứng xử đúng mực.</p>
+    </div>
+    <div class="grid3">
+      <div class="fcard">
+        <div class="fh"><span class="em">🏘️</span><h3>Buôn làng Tây Nguyên</h3></div>
+        <ul>
+          <li>Vào nhà rông / nhà dài: bỏ dép, xin phép già làng/chủ nhà.</li>
+          <li>Không bước qua bếp lửa, không sờ cồng chiêng & đồ thờ.</li>
+          <li>Xin phép trước khi chụp ảnh người già, lễ nghi, nhà mồ.</li>
+          <li>Uống rượu cần theo thứ tự chủ mời; cân nhắc <b>không cưỡi voi</b>.</li>
+        </ul>
+      </div>
+      <div class="fcard">
+        <div class="fh"><span class="em">🕯️</span><h3>Di tích chiến tranh & quê Bác</h3></div>
+        <ul>
+          <li>Tà Cơn, Vịnh Mốc, Đồng Lộc, Kim Liên, Vũng Chùa: trang phục nghiêm túc.</li>
+          <li>Đi nhẹ nói khẽ, tắt nhạc/chuông, không cười đùa lớn.</li>
+          <li>Không leo trèo lên xe tăng, máy bay, hiện vật trưng bày.</li>
+          <li>Dâng hương thành kính, xếp hàng trật tự.</li>
+        </ul>
+      </div>
+      <div class="fcard">
+        <div class="fh"><span class="em">⚰️</span><h3>Lăng Bác (Hà Nội)</h3></div>
+        <ul>
+          <li>KHÔNG quần đùi/váy ngắn/áo sát nách; bỏ mũ nón.</li>
+          <li>Giữ <b>im lặng tuyệt đối</b>, đi thành hàng, tay không đút túi.</li>
+          <li>Không quay phim – chụp ảnh bên trong lăng.</li>
+          <li>Gửi toàn bộ túi, máy ảnh, điện thoại trước khi viếng. Nghỉ thứ 2 & 6.</li>
+        </ul>
+      </div>
+      <div class="fcard">
+        <div class="fh"><span class="em">🏯</span><h3>Đền, chùa, lăng tẩm & tháp Chăm</h3></div>
+        <ul>
+          <li>Ăn mặc kín đáo (che vai, gối), bỏ giày khi vào điện thờ.</li>
+          <li>Không chỉ tay vào tượng, không sờ bia đá / đầu rùa.</li>
+          <li>Tháp Chăm (Mỹ Sơn, Ponagar, Po Klong Garai): không leo trèo, khắc vẽ.</li>
+          <li>Tháp Chăm vẫn là nơi hành lễ — tôn trọng người đang cúng.</li>
+        </ul>
+      </div>
+      <div class="fcard">
+        <div class="fh"><span class="em">🛂</span><h3>Khu vực biên giới Bờ Y</h3></div>
+        <ul>
+          <li>TẤT CẢ mang theo <b>CCCD/hộ chiếu</b> — có thể bị kiểm tra.</li>
+          <li>Không quay phim/chụp công trình quân sự.</li>
+          <li>Không vượt qua đường biên sang nước bạn.</li>
+          <li>Tuân thủ tuyệt đối hướng dẫn của bộ đội biên phòng; báo trước nếu đoàn đông.</li>
+        </ul>
+      </div>
+      <div class="fcard">
+        <div class="fh"><span class="em">💰</span><h3>Chợ, biển & dịch vụ du lịch</h3></div>
+        <ul>
+          <li><b>Hỏi & chốt giá trước</b> khi mua hải sản, thuê ghế/phao, chụp ảnh (Sầm Sơn, biển đông khách).</li>
+          <li>Nên <b>bồi dưỡng (tip) người chèo đò</b> Tràng An / Tam Cốc — phong tục địa phương.</li>
+          <li>Giữ vệ sinh, không xả rác ở bãi biển, hang động, di tích.</li>
+          <li>Mặc cả nhẹ nhàng, vui vẻ ở chợ đặc sản.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HÀNH LÝ ============ -->
+<section id="hanhly" style="background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Gói ghém thông minh</div>
+      <h2>Chuẩn bị hành lý</h2>
+      <p>Hành trình "vắt" qua đủ kiểu thời tiết: cao nguyên mát, gió Lào rát, hang động lạnh, mưa dông Bắc Bộ và biển nắng. Hành lý cần <b>linh hoạt theo lớp</b>.</p>
+    </div>
+    <div class="pack-grid">
+      <div class="pack-col">
+        <h4><span>👕</span> Quần áo & giày</h4>
+        <ul>
+          <li>Áo thun thoáng + 1 áo khoác mỏng (cao nguyên, trong hang lạnh)</li>
+          <li>Áo mưa gọn / ô (đầu mùa mưa Tây Nguyên, dông Bắc Bộ)</li>
+          <li>Đồ kín đáo, lịch sự (lăng/đền/chùa/quê Bác)</li>
+          <li>Đồ bơi + khăn nhanh khô (Sầm Sơn, Đà Nẵng, Nha Trang…)</li>
+          <li><b>Giày thể thao bám tốt</b> (Hang Múa ~500 bậc, leo cột mốc Bờ Y, đá trơn)</li>
+          <li>Dép lê cho biển & đi lại nhẹ</li>
+        </ul>
+      </div>
+      <div class="pack-col">
+        <h4><span>🧴</span> Chống nắng & sức khỏe</h4>
+        <ul>
+          <li>Kem chống nắng SPF50+, nón rộng vành, kính râm, áo chống nắng</li>
+          <li><b>Thuốc say xe</b> (rất cần cho đèo Trường Sơn, Hải Vân)</li>
+          <li>Thuốc cá nhân + hạ sốt, đau bụng, tiêu hóa, dầu gió, băng cá nhân, oresol</li>
+          <li>Xịt/kem chống côn trùng (rừng Tây Nguyên, Trường Sơn)</li>
+          <li>Khẩu trang, khăn giấy ướt, nước rửa tay</li>
+        </ul>
+      </div>
+      <div class="pack-col">
+        <h4><span>🎒</span> Đồ dùng & giấy tờ</h4>
+        <ul>
+          <li><b>CCCD/hộ chiếu</b> (bắt buộc — Bờ Y & check-in khách sạn)</li>
+          <li>Tiền mặt mệnh giá nhỏ (đò, tip, chợ, gửi xe) + thẻ ATM</li>
+          <li>Sạc dự phòng + đèn pin nhỏ (địa đạo Vịnh Mốc, hang)</li>
+          <li>Bình nước cá nhân tái sử dụng + ít đồ ăn nhẹ cho chặng dài</li>
+          <li>Túi nilon/zip đựng đồ ướt, điện thoại khi đi thuyền/biển</li>
+          <li>SIM data / eSIM; tải sẵn bản đồ offline & playlist cho xe</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout tip" style="margin-top:26px"><b>Mẹo cho nhóm 16 người:</b> Chia hành lý gọn, dán tên; lập 1 "túi y tế chung" và 1 "thùng nước/đồ ăn vặt chung" để trên xe. Cử 1 trưởng đoàn giữ lịch trình + ngân quỹ chung, 1 người phụ trách đặt phòng/đặt bàn ăn trước cho đoàn đông.</div>
+  </div>
+</section>
+
+<!-- ============ TÀI XẾ & XE ============ -->
+<section id="taixe">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Đi xe có tài — yên tâm tận hưởng</div>
+      <h2>Lưu ý về xe 16 chỗ & tài xế thuê</h2>
+      <p>Vì <b>thuê tài xế riêng</b> (không tự lái), cả đoàn được rảnh tay ngắm cảnh — nhưng cần phối hợp tốt để chặng dài an toàn và đúng lịch.</p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>📝 Hợp đồng & chi phí cần chốt trước</h3>
+        <ul style="padding-left:20px;display:grid;gap:9px;font-size:14.5px;margin-top:8px">
+          <li>Ưu tiên <b>hợp đồng trọn gói</b>: đã gồm xăng dầu + phí cầu đường (BOT) + lưu trú & ăn của tài xế. Ghi rõ ai trả phí gửi xe/bến bãi.</li>
+          <li>Thống nhất <b>tổng số km bao gồm</b> và phụ phí nếu vượt; lộ trình 15 ngày ~3.900 km.</li>
+          <li>Xác nhận loại xe đời mới (Ford Transit / Solati), máy lạnh tốt, ghế êm cho hành trình dài.</li>
+          <li>Yêu cầu kiểm tra <b>lốp, phanh, nước làm mát</b> trước chuyến (rất nhiều đèo: Trường Sơn, Hải Vân, đèo Cả).</li>
+          <li>Giữ số điện thoại tài xế + nhà xe; có bản hợp đồng & lịch trình in sẵn.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🛡️ An toàn & phối hợp với tài xế</h3>
+        <ul style="padding-left:20px;display:grid;gap:9px;font-size:14.5px;margin-top:8px">
+          <li><b>Giờ lái an toàn:</b> không quá ~4h liên tục / ~10h/ngày. Các ngày dài (5, 8, 11, 14) nên <b>khởi hành 5–6h sáng</b>, chia nhiều điểm nghỉ.</li>
+          <li>Với hành trình 15 ngày & nhiều đèo, cân nhắc <b>tài xế thứ 2</b> (hoặc nhà xe bố trí đổi tài) cho những chặng dài nhất — đừng để tài xế quá mệt.</li>
+          <li>Để bác tài <b>nghỉ đủ</b> mỗi tối; không ép chạy đêm trên đường đèo.</li>
+          <li>Tài xế quen đường đèo (Hải Vân, Trường Sơn, Vĩnh Hy) — tin tưởng nhưng vẫn thống nhất trước các điểm dừng chụp ảnh.</li>
+          <li>Thống nhất <b>điểm đón/trả ở khu cấm xe</b>: phố cổ Hội An, phố cổ Hà Nội, ven biển đông khách.</li>
+          <li>Cuối hành trình: <b>bồi dưỡng (tip) bác tài</b> (~50–100k/người hoặc góp khoản chung) — vừa là phép lịch sự, vừa ghi nhận 15 ngày vất vả.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout drive" style="margin-top:24px"><b>Mẹo "đường dài có tài":</b> Vì không phải lái, hãy tận dụng các chặng transfer dài (Ngày 5, 8, 11, 14) để ngủ bù, xem phim/nghe nhạc chung, ăn nhẹ. Chuẩn bị playlist & gối cổ. Báo trước cho tài xế giờ muốn dừng vệ sinh/ăn để bác chủ động chọn trạm dừng có bãi đậu rộng cho xe 16 chỗ.</div>
+  </div>
+</section>
+
+<!-- ============ MẸO & KHẨN CẤP ============ -->
+<section id="meo" style="background:var(--paper);border-top:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Linh tinh nhưng hữu ích</div>
+      <h2>Mẹo thực dụng & liên hệ khẩn cấp</h2>
+    </div>
+    <div class="tips">
+      <div class="ti"><b>☎️ Số khẩn cấp:</b> Cảnh sát <b>113</b> · Cứu hỏa <b>114</b> · Cấp cứu y tế <b>115</b> · Cứu nạn cứu hộ <b>112</b>. Lưu sẵn trong điện thoại trưởng đoàn.</div>
+      <div class="ti"><b>💳 Tiền & thanh toán:</b> Miền núi & quê nhiều nơi chỉ nhận tiền mặt; mang đủ mệnh giá nhỏ cho đò, gửi xe, chợ. Thành phố lớn & điểm du lịch nhận chuyển khoản/QR.</div>
+      <div class="ti"><b>⛽ Đổ xăng & nhà vệ sinh:</b> Luôn đổ đầy bình tại các đô thị lớn (Gia Nghĩa, BMT, Kon Tum, Đông Hà, Vinh) trước các chặng vắng. Trạm dừng nghỉ cao tốc & cây xăng lớn có WC sạch cho đoàn.</div>
+      <div class="ti"><b>📶 Sóng & bản đồ:</b> Cung Trường Sơn nhánh Tây và gần biên giới Bờ Y sóng yếu — tải sẵn Google Maps offline & lịch trình. Đăng ký gói data dung lượng cao.</div>
+      <div class="ti"><b>🏨 Đặt phòng trước:</b> Hè là cao điểm — Phong Nha, Hội An, Nha Trang, Sầm Sơn dễ kín & tăng giá. Đặt nhóm phòng trước 3–4 tuần, xác nhận có chỗ đậu xe 16 chỗ.</div>
+      <div class="ti"><b>🍽️ Ăn cho đoàn đông:</b> Gọi quán đặt bàn/đặt món trước để khỏi chờ lâu. Mua hải sản ở chợ rồi nhờ quán chế biến thường rẻ hơn cho 16 người.</div>
+      <div class="ti"><b>🌊 An toàn khi tắm biển:</b> Chỉ tắm trong vùng có cờ/phao & cứu hộ; tránh ra xa khi cờ đỏ. Cẩn thận dòng rip ở Sầm Sơn, Kỳ Co, Mũi Điện, Hang Rái.</div>
+      <div class="ti"><b>🧭 Vé combo tiết kiệm:</b> Huế có combo Đại Nội + 2 lăng (~420k). Phong Nha ghép thuyền (12 khách/thuyền) để chia phí. Vé Hội An chọn 3/21 điểm — chọn khéo.</div>
+      <div class="ti"><b>🤝 Tổ chức nhóm:</b> 1 trưởng đoàn (lịch + quỹ), 1 thủ quỹ, 1 người hậu cần (phòng/ăn), 1 người y tế. Lập nhóm chat & bảng chia tiền minh bạch.</div>
+      <div class="ti"><b>🗓️ Phương án dự phòng thời tiết:</b> Nếu có bão/áp thấp ngày di chuyển dài, ưu tiên đi hầm Hải Vân thay đèo, hoãn tắm biển, hoặc đảo thứ tự điểm. Luôn có "ngày đệm" trong tâm lý.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="foot">
+  <h3>Thượng lộ bình an 🚐</h3>
+  <p>Một vòng tròn 15 ngày, ~3.900 km — từ đại ngàn Trường Sơn và cột mốc ba biên giới, đến những bãi biển nắng vàng miền Trung, rồi trở về Sài Gòn.</p>
+  <p>Catalogue mang tính tham khảo & lập kế hoạch. Giá vé, giá phòng, lịch mở cửa và thời tiết có thể thay đổi — vui lòng kiểm tra lại sát ngày đi.</p>
+  <p class="credit">Hình ảnh: Wikimedia Commons. Bản đồ: Leaflet & OpenStreetMap. Dữ liệu giá tham khảo mặt bằng 2025–2026.</p>
+</footer>
+
+<!-- ============ SCRIPT BẢN ĐỒ ============ -->
+<script>
+// ---- Danh sách điểm (POI) ----
+// phase: 'ts' = Trường Sơn (lượt đi), 'bi' = đường biển (lượt về), 'hub' = Hà Nội/quay đầu, 'star' = Ngã ba Đông Dương
+var POIS = [
+  {n:"Sài Gòn (xuất phát/kết thúc)", lat:10.776, lng:106.700, day:"Ngày 1 & 15", phase:"hub"},
+  {n:"Đồng Xoài (Bình Phước)", lat:11.535, lng:106.893, day:"Ngày 1", phase:"ts"},
+  {n:"Hồ Tà Đùng (Đắk Nông)", lat:11.880, lng:107.860, day:"Ngày 1", phase:"ts"},
+  {n:"Gia Nghĩa (Đắk Nông)", lat:12.000, lng:107.690, day:"Ngày 1", phase:"ts"},
+  {n:"Thác Đray Sáp", lat:12.535, lng:107.943, day:"Ngày 2", phase:"ts"},
+  {n:"Buôn Ma Thuột (Đắk Lắk)", lat:12.685, lng:108.051, day:"Ngày 2", phase:"ts"},
+  {n:"Biển Hồ – Pleiku (Gia Lai)", lat:14.050, lng:108.000, day:"Ngày 3", phase:"ts"},
+  {n:"Kon Tum", lat:14.362, lng:108.008, day:"Ngày 3–4", phase:"ts"},
+  {n:"★ Ngã ba Đông Dương (Bờ Y)", lat:14.694, lng:107.545, day:"Ngày 4", phase:"star"},
+  {n:"Khe Sanh (Quảng Trị)", lat:16.620, lng:106.730, day:"Ngày 5–6", phase:"ts"},
+  {n:"Đông Hà (Quảng Trị)", lat:16.816, lng:107.100, day:"Ngày 5", phase:"ts"},
+  {n:"Hiền Lương – Bến Hải", lat:16.998, lng:107.003, day:"Ngày 6", phase:"ts"},
+  {n:"Địa đạo Vịnh Mốc", lat:17.060, lng:107.100, day:"Ngày 6", phase:"ts"},
+  {n:"Phong Nha – Kẻ Bàng (Quảng Bình)", lat:17.537, lng:106.151, day:"Ngày 6–7", phase:"ts"},
+  {n:"Ngã ba Đồng Lộc (Hà Tĩnh)", lat:18.475, lng:105.665, day:"Ngày 8", phase:"ts"},
+  {n:"Kim Liên – Vinh (Nghệ An)", lat:18.680, lng:105.560, day:"Ngày 8", phase:"ts"},
+  {n:"Ninh Bình (Tràng An)", lat:20.250, lng:105.920, day:"Ngày 8–9", phase:"ts"},
+  {n:"Hà Nội (điểm quay đầu)", lat:21.028, lng:105.854, day:"Ngày 9–10", phase:"hub"},
+  {n:"Sầm Sơn (Thanh Hóa)", lat:19.758, lng:105.900, day:"Ngày 11", phase:"bi"},
+  {n:"Đồng Hới (Quảng Bình)", lat:17.468, lng:106.622, day:"Ngày 11–12", phase:"bi"},
+  {n:"Huế", lat:16.463, lng:107.585, day:"Ngày 12", phase:"bi"},
+  {n:"Đèo Hải Vân", lat:16.200, lng:108.130, day:"Ngày 13", phase:"bi"},
+  {n:"Đà Nẵng", lat:16.077, lng:108.223, day:"Ngày 13", phase:"bi"},
+  {n:"Hội An (Quảng Nam)", lat:15.880, lng:108.327, day:"Ngày 13", phase:"bi"},
+  {n:"Quy Nhơn (Bình Định)", lat:13.782, lng:109.219, day:"Ngày 14", phase:"bi"},
+  {n:"Gành Đá Đĩa (Phú Yên)", lat:13.290, lng:109.280, day:"Ngày 14", phase:"bi"},
+  {n:"Nha Trang (Khánh Hòa)", lat:12.238, lng:109.196, day:"Ngày 14–15", phase:"bi"},
+  {n:"Phan Rang (Ninh Thuận)", lat:11.563, lng:108.992, day:"Ngày 15", phase:"bi"}
+];
+
+// ---- Lộ trình từng ngày (đường minh họa, có điểm trung gian theo đèo/đô thị) ----
+var DAYS = [
+  {d:1, ph:"ts", path:[[10.776,106.700],[11.535,106.893],[12.000,107.690],[11.880,107.860]]},
+  {d:2, ph:"ts", path:[[11.880,107.860],[12.000,107.690],[12.535,107.943],[12.685,108.051]]},
+  {d:3, ph:"ts", path:[[12.685,108.051],[13.300,108.000],[14.050,108.000],[14.362,108.008]]},
+  {d:4, ph:"ts", path:[[14.362,108.008],[14.700,107.670],[14.694,107.545],[14.700,107.670],[14.362,108.008]]},
+  {d:5, ph:"ts", path:[[14.362,108.008],[14.700,107.670],[15.450,107.800],[16.000,107.450],[16.220,107.280],[16.620,106.730],[16.816,107.100]]},
+  {d:6, ph:"ts", path:[[16.816,107.100],[16.620,106.730],[16.816,107.100],[16.998,107.003],[17.060,107.100],[17.300,106.500],[17.537,106.151]]},
+  {d:7, ph:"ts", path:[[17.537,106.151],[17.460,106.200],[17.590,106.280],[17.537,106.151]]},
+  {d:8, ph:"ts", path:[[17.537,106.151],[18.000,106.000],[18.475,105.665],[18.680,105.560],[18.680,105.680],[19.300,105.750],[20.250,105.920]]},
+  {d:9, ph:"hub", path:[[20.250,105.920],[20.280,105.975],[20.600,105.870],[21.028,105.854]]},
+  {d:11, ph:"bi", path:[[21.028,105.854],[19.758,105.900],[19.400,105.780],[18.680,105.680],[17.468,106.622]]},
+  {d:12, ph:"bi", path:[[17.468,106.622],[17.000,106.350],[16.463,107.585]]},
+  {d:13, ph:"bi", path:[[16.463,107.585],[16.200,108.130],[16.077,108.223],[15.880,108.327]]},
+  {d:14, ph:"bi", path:[[15.880,108.327],[15.120,108.800],[14.200,109.050],[13.782,109.219],[13.290,109.280],[13.096,109.318],[12.238,109.196]]},
+  {d:15, ph:"bi", path:[[12.238,109.196],[11.900,109.150],[11.563,108.992],[11.200,108.500],[10.930,108.100],[10.950,107.100],[10.776,106.700]]}
+];
+
+var COL = {ts:"#1f6b45", bi:"#0e6e8c", hub:"#c08a2d", star:"#b03a2e"};
+var TILE = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+var ATTR = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+
+function makeIcon(color, star){
+  var size = star ? 30 : 22;
+  var inner = star ? '★' : '';
+  return L.divIcon({
+    className:'',
+    html:'<div style="width:'+size+'px;height:'+size+'px;background:'+color+';border:2.5px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center"><span style="transform:rotate(45deg);color:#fff;font-size:13px;font-weight:700">'+inner+'</span></div>',
+    iconSize:[size,size], iconAnchor:[size/2,size]
+  });
+}
+
+function drawDays(map, days){
+  days.forEach(function(seg){
+    L.polyline(seg.path, {
+      color: COL[seg.ph]||"#666",
+      weight: 4, opacity:.85, lineJoin:'round'
+    }).addTo(map).bindTooltip("Ngày "+seg.d, {sticky:true});
+    // nhãn số ngày đặt ở giữa chặng
+    var mid = seg.path[Math.floor(seg.path.length/2)];
+    L.marker(mid, {interactive:false, keyboard:false, zIndexOffset:500, icon:L.divIcon({
+      className:'day-pin',
+      html:'<span style="background:'+(COL[seg.ph]||"#666")+'">'+seg.d+'</span>',
+      iconSize:[26,26], iconAnchor:[13,13]
+    })}).addTo(map);
+  });
+}
+
+function addMarkers(map, list){
+  list.forEach(function(p){
+    var star = p.phase==="star";
+    L.marker([p.lat,p.lng], {icon: makeIcon(COL[p.phase]||"#666", star)})
+      .addTo(map)
+      .bindPopup('<b>'+p.n+'</b><br><span style="color:#666">'+p.day+'</span>');
+  });
+}
+
+// ---- Bản đồ tổng ----
+var mainMap = L.map('map-main', {scrollWheelZoom:false, zoomSnap:0, zoomDelta:0.5}).setView([16.2,107.2], 6);
+L.tileLayer(TILE, {attribution:ATTR, maxZoom:18}).addTo(mainMap);
+drawDays(mainMap, DAYS);
+addMarkers(mainMap, POIS);
+mainMap.fitBounds(L.latLngBounds(POIS.map(function(p){return [p.lat,p.lng];})), {padding:[8,8], animate:false});
+
+// ---- Bản đồ vùng ----
+function regionMap(id, center, zoom, phaseFilter, dayFilter){
+  var m = L.map(id, {scrollWheelZoom:false}).setView(center, zoom);
+  L.tileLayer(TILE, {attribution:ATTR, maxZoom:18}).addTo(m);
+  drawDays(m, DAYS.filter(function(d){return dayFilter.indexOf(d.d)>=0;}));
+  addMarkers(m, POIS.filter(function(p){return phaseFilter(p);}));
+  return m;
+}
+
+// Tây Nguyên & Bờ Y
+var mTN = regionMap('map-tn', [13.4,107.9], 7,
+  function(p){return p.lat<15.2 && p.lat>11.5 && p.lng>106.8;},
+  [1,2,3,4]);
+
+// Trường Sơn & Bắc Trung Bộ
+var mBTB = regionMap('map-btb', [17.6,106.6], 7,
+  function(p){return p.lat>=16.4 && p.lat<19.0;},
+  [5,6,7,8]);
+
+// Đồng bằng Bắc Bộ
+var mBB = regionMap('map-bb', [20.4,105.85], 8,
+  function(p){return p.lat>=19.0;},
+  [8,9,11]);
+
+// Duyên hải miền Trung & Nam Trung Bộ
+var mDH = regionMap('map-dh', [14.3,108.6], 7,
+  function(p){return p.lat<16.6 && p.lng>107.4 && p.phase==='bi';},
+  [12,13,14,15]);
+
+// ---- Mobile/cảm ứng: tắt kéo bản đồ bằng 1 ngón để KHÔNG kẹt cuộn trang ----
+// (vẫn zoom bằng nút +/- và bấm điểm để xem chi tiết). Trên desktop giữ kéo bình thường.
+var IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+if(IS_TOUCH){
+  [mainMap, mTN, mBTB, mBB, mDH].forEach(function(m){
+    if(m && m.dragging) m.dragging.disable();
+    if(m && m.tap) m.tap.disable();
+  });
+}
+
+// Cho phép zoom bằng cuộn khi đã click vào bản đồ
+[mainMap].forEach(function(m){
+  m.on('focus', function(){ m.scrollWheelZoom.enable(); });
+  m.on('blur', function(){ m.scrollWheelZoom.disable(); });
+});
+
+// ---- Tự gắn ảnh món ăn vào các chip (nhận diện theo tên món) ----
+// Thứ tự QUAN TRỌNG: từ khóa cụ thể đặt trước từ khóa tổng quát (vd "bún chả cá" trước "bún cá").
+var FOOD_IMG = [
+  ["phở khô","https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Ph%E1%BB%9F_kh%C3%B4_Gia_Lai_%E1%BB%9F_T%C3%A2n_Ph%C3%BA%2C_ph%E1%BA%A7n_n%E1%BA%A1m_b%C3%B2_%281%29.jpg/500px-Ph%E1%BB%9F_kh%C3%B4_Gia_Lai_%E1%BB%9F_T%C3%A2n_Ph%C3%BA%2C_ph%E1%BA%A7n_n%E1%BA%A1m_b%C3%B2_%281%29.jpg"],
+  ["bún đỏ","https://upload.wikimedia.org/wikipedia/commons/2/2a/B%C3%BAn_ri%C3%AAu_cua_n%C6%B0%E1%BB%9Bc.jpg"],
+  ["bún mắm","https://upload.wikimedia.org/wikipedia/commons/8/80/B%C3%BAn_m%E1%BA%AFm.jpg"],
+  ["bún chả cá","https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/B%C3%BAn_C%C3%A1_H%C3%A0_N%E1%BB%99i.jpg/500px-B%C3%BAn_C%C3%A1_H%C3%A0_N%E1%BB%99i.jpg"],
+  ["bún cá","https://upload.wikimedia.org/wikipedia/commons/4/4a/B%C3%BAn_c%C3%A1_Nha_Trang.jpg"],
+  ["bún hến","https://upload.wikimedia.org/wikipedia/commons/5/5c/H%E1%BA%BFn_tr%E1%BB%99n.jpg"],
+  ["hến sông","https://upload.wikimedia.org/wikipedia/commons/5/5c/H%E1%BA%BFn_tr%E1%BB%99n.jpg"],
+  ["cơm gà","https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/C%C6%A1m_g%C3%A0_ki%E1%BB%83u_Vi%E1%BB%87t_Nam_%28c%C6%A1m_chi%C3%AAn_g%C3%A0_r%C3%A1n%29_eHy_th%C3%A1ng_6_n%C4%83m_2018.jpg/500px-C%C6%A1m_g%C3%A0_ki%E1%BB%83u_Vi%E1%BB%87t_Nam_%28c%C6%A1m_chi%C3%AAn_g%C3%A0_r%C3%A1n%29_eHy_th%C3%A1ng_6_n%C4%83m_2018.jpg"],
+  ["cơm cháy","https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/C%C6%A1m_ch%C3%A1y_th%E1%BB%8Bt_d%C3%AA_Ninh_B%C3%ACnh.JPG/500px-C%C6%A1m_ch%C3%A1y_th%E1%BB%8Bt_d%C3%AA_Ninh_B%C3%ACnh.JPG"],
+  ["thịt dê","https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/C%C6%A1m_ch%C3%A1y_th%E1%BB%8Bt_d%C3%AA_Ninh_B%C3%ACnh.JPG/500px-C%C6%A1m_ch%C3%A1y_th%E1%BB%8Bt_d%C3%AA_Ninh_B%C3%ACnh.JPG"],
+  ["gà nướng","https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Chicken_BBQ.jpg/500px-Chicken_BBQ.jpg"],
+  ["cà phê","https://upload.wikimedia.org/wikipedia/commons/b/b7/Viet-coffee.jpg"],
+  ["cá lăng","https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/L%E1%BA%A9u_c%C3%A1_d%E1%BA%A7y_khoai_m%C3%B4n_%28x%C6%B0%C6%A1ng_c%C3%A1%29_t%E1%BA%A1i_%C4%90%C3%B4ng_H%C3%A0%2C_T%E1%BA%BFt_n%C4%83m_2019_%2815%29.jpg/500px-L%E1%BA%A9u_c%C3%A1_d%E1%BA%A7y_khoai_m%C3%B4n_%28x%C6%B0%C6%A1ng_c%C3%A1%29_t%E1%BA%A1i_%C4%90%C3%B4ng_H%C3%A0%2C_T%E1%BA%BFt_n%C4%83m_2019_%2815%29.jpg"],
+  ["lẩu cá khoai","https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/L%E1%BA%A9u_c%C3%A1_d%E1%BA%A7y_khoai_m%C3%B4n_%28x%C6%B0%C6%A1ng_c%C3%A1%29_t%E1%BA%A1i_%C4%90%C3%B4ng_H%C3%A0%2C_T%E1%BA%BFt_n%C4%83m_2019_%2815%29.jpg/500px-L%E1%BA%A9u_c%C3%A1_d%E1%BA%A7y_khoai_m%C3%B4n_%28x%C6%B0%C6%A1ng_c%C3%A1%29_t%E1%BA%A1i_%C4%90%C3%B4ng_H%C3%A0%2C_T%E1%BA%BFt_n%C4%83m_2019_%2815%29.jpg"],
+  ["thịt trâu","https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Th%E1%BB%8Bt_tr%C3%A2u_g%C3%A1c_b%E1%BA%BFp_T%E1%BA%A3_Ph%C3%ACn_H%E1%BB%93.jpg/500px-Th%E1%BB%8Bt_tr%C3%A2u_g%C3%A1c_b%E1%BA%BFp_T%E1%BA%A3_Ph%C3%ACn_H%E1%BB%93.jpg"],
+  ["cháo bột","https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/B%C3%A1nh_canh_c%C3%A1_l%C3%B3c_S%C3%A0i_G%C3%B2n_2012-07-02_11.53.24.jpg/500px-B%C3%A1nh_canh_c%C3%A1_l%C3%B3c_S%C3%A0i_G%C3%B2n_2012-07-02_11.53.24.jpg"],
+  ["cháo canh","https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Banh-Canh-Noodle-Soup.jpg/500px-Banh-Canh-Noodle-Soup.jpg"],
+  ["bánh xèo","https://upload.wikimedia.org/wikipedia/commons/a/a5/B%C3%A1nh_x%C3%A8o_with_n%C6%B0%E1%BB%9Bc_m%E1%BA%AFm.jpg"],
+  ["cháo lươn","https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/S%C3%BAp_l%C6%B0%C6%A1n_%26_b%C3%A1nh_m%C6%B0%E1%BB%9Bt.jpg/500px-S%C3%BAp_l%C6%B0%C6%A1n_%26_b%C3%A1nh_m%C6%B0%E1%BB%9Bt.jpg"],
+  ["súp lươn","https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/S%C3%BAp_l%C6%B0%C6%A1n_%26_b%C3%A1nh_m%C6%B0%E1%BB%9Bt.jpg/500px-S%C3%BAp_l%C6%B0%C6%A1n_%26_b%C3%A1nh_m%C6%B0%E1%BB%9Bt.jpg"],
+  ["bánh mướt","https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/B%C3%A1nh_cu%E1%BB%91n_Thanh_Tr%C3%AC.jpg/500px-B%C3%A1nh_cu%E1%BB%91n_Thanh_Tr%C3%AC.jpg"],
+  ["ốc núi","https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/%E1%BB%90c_b%C6%B0u_h%E1%BA%A5p_s%E1%BA%A3%2C_ng12th2n2022_%281%29.jpg/500px-%E1%BB%90c_b%C6%B0u_h%E1%BA%A5p_s%E1%BA%A3%2C_ng12th2n2022_%281%29.jpg"],
+  ["hải sản","https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Fleshy_prawns.jpg/500px-Fleshy_prawns.jpg"],
+  ["nem chua","https://upload.wikimedia.org/wikipedia/commons/e/ed/Fermented_pork_wrapped_in_leaves.jpg"],
+  ["bánh bèo","https://upload.wikimedia.org/wikipedia/commons/d/d3/B%C3%A1nh_b%C3%A8o.jpg"],
+  ["bánh mì","https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/B%C3%A1nh_m%C3%AC_with_tittle.jpg/500px-B%C3%A1nh_m%C3%AC_with_tittle.jpg"],
+  ["bánh tráng cuốn","https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/B%C3%A1nh_tr%C3%A1ng_cu%E1%BB%91n_th%E1%BB%8Bt_heo.jpg/500px-B%C3%A1nh_tr%C3%A1ng_cu%E1%BB%91n_th%E1%BB%8Bt_heo.jpg"],
+  ["mắt cá ngừ","https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Thunnus_obesus.jpg/500px-Thunnus_obesus.jpg"],
+  ["nem nướng","https://upload.wikimedia.org/wikipedia/commons/0/05/Nem_n%C6%B0%E1%BB%9Bng_by_Baoothersks.jpg"],
+  ["cừu","https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Grilled_lamb_with_chilli_salt.jpg/500px-Grilled_lamb_with_chilli_salt.jpg"]
+];
+document.querySelectorAll('.chips .chip').forEach(function(chip){
+  if(chip.classList.contains('buy')) return;        // chip "đặc sản mua về" -> không gắn ảnh món
+  if(chip.querySelector('img')) return;            // chip đã có ảnh sẵn -> bỏ qua
+  var txt = chip.textContent.toLowerCase();
+  for(var i=0;i<FOOD_IMG.length;i++){
+    if(txt.indexOf(FOOD_IMG[i][0])>=0){
+      var img=document.createElement('img');
+      img.loading='lazy';
+      img.src=FOOD_IMG[i][1];
+      img.alt=FOOD_IMG[i][0];
+      img.onerror=function(){this.style.display='none';};
+      chip.insertBefore(img, chip.firstChild);
+      break;
+    }
+  }
+});
+</script>
+
+</body>
+</html>
